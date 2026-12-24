@@ -1,0 +1,74 @@
+<a routerLink="/inscription" class="back-link">
+  <i class="fa-solid fa-arrow-left"></i> Retour à l'inscription
+</a>
+
+@if (!done()) {
+  <div class="otp-icon"><i class="fa-solid fa-shield-halved"></i></div>
+
+  <div class="form-heading">
+    <h2>Vérifie ton compte</h2>
+    <p>Saisis le code à 6 chiffres pour confirmer ton inscription.</p>
+  </div>
+
+  <div class="otp-destination">
+    Un code de vérification a été préparé pour : {{ challenge()?.destination }}
+  </div>
+
+  <form (submit)="$event.preventDefault(); verify()">
+    <div class="form-group">
+      <label for="otpCode">Code de vérification</label>
+      <input
+        type="text"
+        id="otpCode"
+        class="otp-code-input"
+        [formControl]="code"
+        placeholder="000000"
+        maxlength="6"
+        inputmode="numeric"
+        autocomplete="one-time-code"
+        required
+        [attr.disabled]="locked() || expired() ? '' : null"
+      />
+    </div>
+
+    <div class="otp-timer">
+      <i class="fa-regular fa-clock"></i>
+      Code valable pendant :
+      <strong>{{ countdown() }}</strong>
+    </div>
+
+    <p class="otp-message" role="alert">{{ message() }}</p>
+
+    <button type="submit" class="submit-btn" [disabled]="locked() || expired()">
+      Vérifier mon compte
+    </button>
+  </form>
+
+  @if (expired() && !locked()) {
+    <button type="button" class="resend-btn" (click)="resend()">Demander un nouveau code</button>
+  }
+
+  <div class="demo-code">
+    Mode démonstration : ton code OTP est {{ challenge()?.code }}. En production, il sera envoyé par
+    SMS ou e-mail.
+  </div>
+} @else {
+  <div class="otp-icon success-icon"><i class="fa-solid fa-check"></i></div>
+
+  <div class="form-heading">
+    <h2>Inscription confirmée !</h2>
+    <p>Ton adresse ou ton numéro a bien été vérifié.</p>
+  </div>
+
+  <div class="pending-message">
+    <i class="fa-solid fa-hourglass-half"></i>
+    <div>
+      <strong>Compte en attente de validation</strong>
+      <p>
+        L'équipe ODC doit encore valider ton compte avant que tu puisses accéder aux opportunités.
+      </p>
+    </div>
+  </div>
+
+  <a routerLink="/connexion" class="submit-btn success-link">Retour à la connexion</a>
+}

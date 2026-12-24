@@ -1,0 +1,112 @@
+<div class="participant-layout">
+  <aside class="sidebar" [class.active]="menuOpen()">
+    <div class="sidebar-logo">
+      <span class="brand-mark">ODC</span>
+      <span class="brand-name">ODC Connect</span>
+    </div>
+
+    <div class="sidebar-user">
+      <div class="user-avatar">
+        @if (account()?.profilePhoto; as photo) {
+          <img [src]="photo" alt="Photo de profil" />
+        } @else {
+          {{ initials() }}
+        }
+      </div>
+      <div>
+        <h3>{{ account()?.firstName }} {{ account()?.lastName }}</h3>
+        <p>Participant</p>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a href="/participant" class="nav-link active" (click)="goTo($event)"
+        ><i class="fas fa-th-large"></i> Tableau de bord</a
+      >
+      <a href="/participant#profile" class="nav-link" (click)="goTo($event, 'profile')"
+        ><i class="fas fa-user"></i> Mon profil</a
+      >
+      <a href="/participant#offers" class="nav-link" (click)="goTo($event, 'offers')"
+        ><i class="fas fa-briefcase"></i> Offres disponibles</a
+      >
+      <a href="/participant#applications" class="nav-link" (click)="goTo($event, 'applications')"
+        ><i class="fas fa-file-alt"></i> Mes candidatures</a
+      >
+    </nav>
+
+    <button type="button" class="logout-button" (click)="logout()">
+      <i class="fas fa-sign-out-alt"></i> Déconnexion
+    </button>
+  </aside>
+
+  <main class="main-content">
+    <header class="topbar">
+      <button
+        type="button"
+        class="menu-toggle"
+        aria-label="Ouvrir le menu"
+        (click)="menuOpen.set(!menuOpen())"
+      >
+        <i class="fas fa-bars"></i>
+      </button>
+      <div>
+        <h2>Mon espace participant</h2>
+        <p>Bienvenue sur ODC Connect</p>
+      </div>
+      <div class="topbar-avatar">
+        @if (account()?.profilePhoto; as photo) {
+          <img [src]="photo" alt="Photo de profil" />
+        } @else {
+          {{ initials() }}
+        }
+      </div>
+    </header>
+
+    <section class="dashboard-content">
+      <div class="welcome-card">
+        <div>
+          <h1>Bonjour, {{ account()?.firstName }} !</h1>
+          <p>Retrouvez vos opportunités professionnelles et suivez votre parcours.</p>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div>
+            <p>Offres disponibles</p>
+            <h2>{{ offers().length }}</h2>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div>
+            <p>Mes candidatures</p>
+            <h2>0</h2>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div>
+            <p>Candidatures acceptées</p>
+            <h2>0</h2>
+          </div>
+        </div>
+      </div>
+
+      <app-profile-section />
+      <app-offers-section />
+
+      <section class="content-card" id="applications">
+        <div class="section-heading">
+          <div>
+            <h2>Mes candidatures</h2>
+            <p>Suivez vos demandes de candidature.</p>
+          </div>
+        </div>
+        <div class="empty-state">
+          <i class="fas fa-file-alt"></i>
+          <h3>Aucune candidature</h3>
+          <p>Vos candidatures apparaîtront ici.</p>
+        </div>
+      </section>
+    </section>
+  </main>
+</div>

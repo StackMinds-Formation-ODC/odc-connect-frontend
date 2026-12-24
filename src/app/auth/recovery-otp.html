@@ -1,0 +1,56 @@
+<a routerLink="/mot-de-passe-oublie" class="back-link">
+  <i class="fa-solid fa-arrow-left"></i> Retour
+</a>
+
+<div class="otp-icon"><i class="fa-solid fa-shield-halved"></i></div>
+
+<div class="form-heading">
+  <h2>Vérifiez votre identité</h2>
+  <p>Nous avons envoyé un code à votre adresse e-mail ou à votre téléphone.</p>
+</div>
+
+<div class="otp-destination">Code envoyé à : {{ challenge()?.destination }}</div>
+
+<form (submit)="$event.preventDefault(); verify()">
+  <div class="form-group">
+    <label for="otpCode">Code de vérification</label>
+    <input
+      type="text"
+      id="otpCode"
+      class="otp-code-input"
+      [formControl]="code"
+      placeholder="000000"
+      maxlength="6"
+      inputmode="numeric"
+      autocomplete="one-time-code"
+      pattern="[0-9]{6}"
+      required
+    />
+  </div>
+
+  <p class="otp-timer">
+    <i class="fa-regular fa-clock"></i>
+    Le code expire dans :
+    <strong>{{ countdown() }}</strong>
+  </p>
+
+  <p
+    class="otp-message"
+    role="alert"
+    aria-live="polite"
+    [style.color]="feedback().success ? '#24945b' : null"
+  >
+    {{ feedback().text || (expired() ? 'Votre code a expiré. Demandez un nouveau code.' : '') }}
+  </p>
+
+  <button type="submit" class="submit-button">Vérifier le code</button>
+</form>
+
+<button type="button" class="resend-btn" [disabled]="!expired()" (click)="resend()">
+  Renvoyer le code
+</button>
+
+<p class="register-link">
+  Vous avez retrouvé votre mot de passe ?
+  <a routerLink="/connexion">Connectez-vous</a>
+</p>

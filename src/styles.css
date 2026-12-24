@@ -1,0 +1,220 @@
+/* =========================================================
+   ODC CONNECT — STYLE COMMUN (modèle B « Chaleureux »)
+   Chargé sur toutes les pages, AVANT le CSS de la page.
+   Polices : Bricolage Grotesque (titres) + Figtree (texte)
+========================================================= */
+
+:root {
+    /* Couleurs de marque */
+    --orange: #ff7900;
+    --orange-dark: #e56a00;
+    --orange-soft: #fff3e8;
+    --orange-line: #f3dcc8;
+    --link: #a84800;          /* orange foncé lisible sur blanc */
+    --link-hover: #7a3400;
+
+    /* Neutres chauds */
+    --ink: #1f1a17;           /* titres, texte fort, boutons sombres */
+    --text: #4a3f37;          /* texte courant */
+    --muted: #6b5d52;         /* texte secondaire (contraste AA) */
+    --line: #e3d6cb;          /* bordures de champs */
+    --line-soft: #f0e6dd;     /* séparateurs */
+    --bg: #fbf7f3;            /* fond des tableaux de bord */
+    --surface: #ffffff;
+    --field: #fffbf7;         /* fond des champs */
+    --sand: #f3e6da;
+
+    /* États */
+    --success: #1f5e3f;  --success-bg: #e3f1ea;
+    --info: #1e4a8c;     --info-bg: #e6eefb;
+    --warning: #7a5200;  --warning-bg: #fdf0cf;
+    --danger: #a3261b;   --danger-bg: #fbe4e1;
+
+    /* Formes */
+    --r-sm: 10px;
+    --r-md: 12px;
+    --r-lg: 20px;
+    --r-xl: 24px;
+
+    /* Typographie */
+    --font-display: "Bricolage Grotesque Variable", "Figtree Variable", system-ui, sans-serif;
+    --font-body: "Figtree Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+*,
+*::before,
+*::after {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    -webkit-text-size-adjust: 100%;
+}
+
+body {
+    min-height: 100vh;
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.5;
+    color: var(--ink);
+    background: var(--surface);
+    -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    line-height: 1.15;
+    color: var(--ink);
+}
+
+button,
+input,
+select,
+textarea {
+    font: inherit;
+    color: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+a {
+    color: var(--link);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+a:hover {
+    color: var(--link-hover);
+    text-decoration: underline;
+}
+
+img {
+    max-width: 100%;
+    display: block;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+:focus-visible {
+    outline: 3px solid #ffb875;
+    outline-offset: 2px;
+}
+
+/* ---------- Champs de saisie communs ---------- */
+
+input[type="text"],
+input[type="email"],
+input[type="tel"],
+input[type="password"],
+input[type="search"],
+input[type="file"],
+select,
+textarea {
+    width: 100%;
+    border: 1.5px solid var(--line);
+    border-radius: var(--r-md);
+    background: var(--field);
+    font-size: 16px;
+    color: var(--ink);
+    transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+input::placeholder,
+textarea::placeholder {
+    color: #9a8b7f;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    outline: none;
+    border-color: var(--orange);
+    box-shadow: 0 0 0 3px #ffd2a8;
+}
+
+/* ---------- Boutons communs ---------- */
+
+.btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 52px;
+    padding: 0 22px;
+    border: 0;
+    border-radius: var(--r-md);
+    background: var(--orange);
+    color: var(--ink);          /* texte sombre : contraste suffisant sur l'orange */
+    font-size: 17px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: background 0.15s;
+}
+
+.btn-primary:hover {
+    background: var(--orange-dark);
+    color: var(--ink);
+    text-decoration: none;
+}
+
+.btn-dark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 18px;
+    border: 0;
+    border-radius: var(--r-sm);
+    background: var(--ink);
+    color: #fff;
+    font-size: 15px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.btn-dark:hover {
+    background: #3a312b;
+    color: #fff;
+    text-decoration: none;
+}
+
+/* Logo ODC Connect */
+
+.brand-mark {
+    width: 36px;
+    height: 36px;
+    border-radius: var(--r-sm);
+    background: var(--orange);
+    color: var(--ink);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-display);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    flex-shrink: 0;
+}
+
+.brand-name {
+    font-family: var(--font-display);
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+    }
+}

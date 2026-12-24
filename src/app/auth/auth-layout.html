@@ -1,0 +1,33 @@
+<main class="auth-container">
+  <section class="auth-visual">
+    <a routerLink="/connexion" class="brand">
+      <span class="brand-mark">ODC</span>
+      <span class="brand-name">ODC Connect</span>
+    </a>
+
+    <div class="visual-card">
+      <h1>{{ visual().heading }}</h1>
+      <p>{{ visual().text }}</p>
+      @if (visual().points; as points) {
+        <ul>
+          @for (point of points; track point) {
+            <li>{{ point }}</li>
+          }
+        </ul>
+      }
+    </div>
+  </section>
+
+  <section class="auth-form-section">
+    <div class="mobile-brand">
+      <span class="brand-mark">ODC</span>
+      <span class="brand-name">ODC Connect</span>
+    </div>
+
+    <div class="form-wrapper">
+      <router-outlet />
+    </div>
+
+    <p class="auth-footer">© 2026 ODC Connect · Orange Digital Center</p>
+  </section>
+</main>

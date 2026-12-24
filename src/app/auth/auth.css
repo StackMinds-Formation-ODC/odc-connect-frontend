@@ -1,0 +1,511 @@
+/* =========================================================
+   ODC CONNECT — PAGES D'AUTHENTIFICATION
+   Connexion, inscription, OTP, mot de passe oublié,
+   nouveau mot de passe. Nécessite style.css.
+========================================================= */
+
+/* ---------- Mise en page ---------- */
+
+.auth-container {
+    min-height: 100vh;
+    display: flex;
+    gap: 16px;
+    padding: 16px;
+    background: var(--surface);
+}
+
+/* Panneau visuel (gauche) */
+
+.auth-visual {
+    flex: 1 1 50%;
+    min-height: calc(100vh - 32px);
+    position: sticky;
+    top: 16px;
+    align-self: flex-start;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 32px;
+    padding: 32px;
+    border-radius: var(--r-lg);
+    overflow: hidden;
+    /* Déposez une photo de promo ODC dans public/images/auth-photo.jpg */
+    background: var(--sand) url("/images/auth-photo.jpg") center / cover no-repeat;
+}
+
+.brand {
+    align-self: flex-start;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 16px 6px 6px;
+    border-radius: 14px;
+    background: var(--surface);
+    color: var(--ink);
+    text-decoration: none;
+}
+
+.brand:hover {
+    color: var(--ink);
+    text-decoration: none;
+}
+
+.visual-card {
+    max-width: 460px;
+    padding: 28px 32px;
+    border-radius: 16px;
+    background: var(--surface);
+}
+
+.visual-card h1 {
+    font-size: clamp(26px, 2.6vw, 34px);
+    margin-bottom: 12px;
+}
+
+.visual-card p {
+    font-size: 16px;
+    line-height: 1.6;
+    color: var(--text);
+}
+
+.visual-card ul {
+    list-style: none;
+    margin-top: 20px;
+    padding-top: 18px;
+    border-top: 1px solid var(--line-soft);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--text);
+}
+
+.visual-card li {
+    display: flex;
+    gap: 10px;
+}
+
+.visual-card li::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    margin-top: 7px;
+    border-radius: 50%;
+    background: var(--orange);
+    flex-shrink: 0;
+}
+
+/* Formulaire (droite) */
+
+.auth-form-section {
+    flex: 1 1 50%;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 24px 56px;
+}
+
+.form-wrapper {
+    width: 100%;
+    max-width: 420px;
+    margin: auto 0;
+    padding: 40px 0;
+}
+
+.mobile-brand {
+    display: none;
+    align-items: center;
+    gap: 10px;
+}
+
+.auth-footer {
+    font-size: 14px;
+    color: var(--muted);
+}
+
+/* ---------- En-tête du formulaire ---------- */
+
+.form-heading {
+    margin-bottom: 32px;
+}
+
+.form-heading h2 {
+    font-size: 40px;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    margin-bottom: 10px;
+}
+
+.form-heading p {
+    font-size: 17px;
+    line-height: 1.55;
+    color: var(--muted);
+}
+
+.back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 32px;
+    font-size: 15px;
+    color: var(--text);
+}
+
+.back-link:hover {
+    color: var(--ink);
+}
+
+/* ---------- Champs ---------- */
+
+.form-group {
+    margin-bottom: 18px;
+}
+
+.form-group label,
+.password-label label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--ink);
+}
+
+.form-group input {
+    height: 52px;
+    padding: 0 16px;
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.input-wrapper {
+    position: relative;
+}
+
+/* Champ avec bouton « afficher le mot de passe » */
+.input-wrapper input {
+    padding-right: 52px;
+}
+
+.toggle-password,
+.password-toggle {
+    position: absolute;
+    top: 50%;
+    right: 6px;
+    transform: translateY(-50%);
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: var(--r-sm);
+    background: transparent;
+    color: var(--muted);
+    font-size: 17px;
+}
+
+.toggle-password:hover,
+.password-toggle:hover {
+    color: var(--ink);
+    background: var(--orange-soft);
+}
+
+.password-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.forgot-password {
+    font-size: 14px;
+}
+
+.form-options {
+    margin: 4px 0 24px;
+}
+
+.remember {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 15px;
+    color: var(--text);
+    cursor: pointer;
+}
+
+.remember input {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--orange);
+}
+
+.password-requirements {
+    display: flex;
+    gap: 10px;
+    margin: 4px 0 24px;
+    padding: 14px 16px;
+    border-radius: var(--r-md);
+    background: var(--orange-soft);
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--text);
+}
+
+.password-requirements i {
+    margin-top: 3px;
+    color: var(--link);
+}
+
+/* ---------- Bouton principal (toutes les variantes) ---------- */
+
+.submit-button,
+.submit-btn,
+.auth-button,
+.success-link {
+    width: 100%;
+    min-height: 54px;
+    margin-top: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    border: 0;
+    border-radius: var(--r-md);
+    background: var(--orange);
+    color: var(--ink);
+    font-size: 17px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: background 0.15s;
+}
+
+.submit-button:hover,
+.submit-btn:hover,
+.auth-button:hover,
+.success-link:hover {
+    background: var(--orange-dark);
+    color: var(--ink);
+    text-decoration: none;
+}
+
+.submit-button:disabled,
+.submit-btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+/* ---------- Bas de formulaire ---------- */
+
+.register-link,
+.auth-bottom {
+    margin-top: 28px;
+    padding: 18px 20px;
+    border-radius: 14px;
+    background: var(--orange-soft);
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--ink);
+}
+
+.security-note {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 24px;
+    font-size: 14px;
+    color: var(--muted);
+}
+
+.security-note i {
+    color: var(--success);
+}
+
+/* ---------- Vérification OTP ---------- */
+
+.otp-icon {
+    width: 56px;
+    height: 56px;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 16px;
+    background: var(--orange-soft);
+    color: var(--link);
+    font-size: 22px;
+}
+
+.otp-icon.success-icon {
+    background: var(--success-bg);
+    color: var(--success);
+}
+
+.otp-destination {
+    margin: -12px 0 24px;
+    padding: 14px 16px;
+    border-radius: var(--r-md);
+    background: var(--bg);
+    border: 1px solid var(--line-soft);
+    font-size: 15px;
+    color: var(--text);
+    overflow-wrap: anywhere;
+}
+
+.otp-destination:empty {
+    display: none;
+}
+
+.form-group input.otp-code-input {
+    height: 64px;
+    padding: 0 16px;
+    text-align: center;
+    font-family: var(--font-display);
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: 0.5em;
+}
+
+.otp-timer {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 4px 0 12px;
+    font-size: 15px;
+    color: var(--muted);
+}
+
+.otp-timer strong {
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+}
+
+.otp-message {
+    margin: 0 0 12px;
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--danger);
+}
+
+.otp-message:empty {
+    display: none;
+}
+
+.resend-btn {
+    width: 100%;
+    min-height: 48px;
+    margin-top: 10px;
+    border: 1.5px solid var(--line);
+    border-radius: var(--r-md);
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.resend-btn:hover:not(:disabled) {
+    border-color: var(--ink);
+}
+
+.resend-btn:disabled {
+    color: var(--muted);
+    cursor: not-allowed;
+}
+
+.demo-code {
+    margin-top: 24px;
+    padding: 12px 16px;
+    border: 1.5px dashed #f0b27a;
+    border-radius: var(--r-md);
+    background: var(--orange-soft);
+    font-size: 14px;
+    line-height: 1.6;
+    color: #7a3d00;
+}
+
+.demo-code:empty {
+    display: none;
+}
+
+.pending-message {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    margin: 0 0 24px;
+    padding: 18px 20px;
+    border-radius: 14px;
+    background: var(--warning-bg);
+    color: var(--warning);
+    font-size: 15px;
+    line-height: 1.55;
+}
+
+.pending-message > i {
+    margin-top: 4px;
+}
+
+.pending-message strong {
+    color: var(--ink);
+}
+
+.pending-message p {
+    margin-top: 4px;
+    color: var(--text);
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 1100px) {
+    .auth-form-section {
+        padding: 24px 40px;
+    }
+
+    .form-heading h2 {
+        font-size: 34px;
+    }
+}
+
+@media (max-width: 860px) {
+    .auth-container {
+        padding: 0;
+    }
+
+    .auth-visual {
+        display: none;
+    }
+
+    .auth-form-section {
+        min-height: 100vh;
+        padding: 24px;
+    }
+
+    .mobile-brand {
+        display: flex;
+    }
+
+    .form-wrapper {
+        margin: auto;
+    }
+}
+
+@media (max-width: 480px) {
+    .form-heading h2 {
+        font-size: 30px;
+    }
+
+    .form-row {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+}
+
+/* Les composants de page sont des éléments « inline » par défaut. */
+.form-wrapper > :not(router-outlet) {
+    display: block;
+}

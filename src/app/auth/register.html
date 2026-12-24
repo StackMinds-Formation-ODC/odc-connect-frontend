@@ -1,0 +1,105 @@
+<a routerLink="/connexion" class="back-link">
+  <i class="fa-solid fa-arrow-left"></i> Retour à la connexion
+</a>
+
+<div class="form-heading">
+  <h2>Créer un compte</h2>
+  <p>Inscris-toi pour accéder aux opportunités professionnelles.</p>
+</div>
+
+<form [formGroup]="form" (ngSubmit)="submit()">
+  <div class="form-row">
+    <div class="form-group">
+      <label for="firstName">Prénom</label>
+      <input
+        type="text"
+        id="firstName"
+        formControlName="firstName"
+        placeholder="Ton prénom"
+        autocomplete="given-name"
+        required
+      />
+    </div>
+    <div class="form-group">
+      <label for="lastName">Nom</label>
+      <input
+        type="text"
+        id="lastName"
+        formControlName="lastName"
+        placeholder="Ton nom"
+        autocomplete="family-name"
+        required
+      />
+    </div>
+  </div>
+
+  <div class="form-group">
+    <label for="phone">Numéro de téléphone</label>
+    <input
+      type="tel"
+      id="phone"
+      formControlName="phone"
+      placeholder="+226 70 00 00 00"
+      autocomplete="tel"
+      required
+    />
+  </div>
+
+  <div class="form-group">
+    <label for="email"
+      >Adresse e-mail <span style="font-weight: 400; color: var(--muted)">(facultatif)</span></label
+    >
+    <input
+      type="email"
+      id="email"
+      formControlName="email"
+      placeholder="exemple@email.com"
+      autocomplete="email"
+    />
+  </div>
+
+  <div class="form-group">
+    <label for="password">Mot de passe</label>
+    <div class="input-wrapper">
+      <input
+        [type]="showPassword() ? 'text' : 'password'"
+        id="password"
+        formControlName="password"
+        placeholder="Créer un mot de passe"
+        autocomplete="new-password"
+        required
+      />
+      <button
+        type="button"
+        class="password-toggle"
+        (click)="showPassword.set(!showPassword())"
+        [attr.aria-label]="showPassword() ? 'Masquer le mot de passe' : 'Afficher le mot de passe'"
+      >
+        <i
+          class="fa-regular"
+          [class.fa-eye]="!showPassword()"
+          [class.fa-eye-slash]="showPassword()"
+        ></i>
+      </button>
+    </div>
+  </div>
+
+  <div class="form-group">
+    <label for="confirmPassword">Confirmer le mot de passe</label>
+    <input
+      type="password"
+      id="confirmPassword"
+      formControlName="confirmation"
+      placeholder="Confirmer le mot de passe"
+      autocomplete="new-password"
+      required
+    />
+  </div>
+
+  <button type="submit" class="submit-btn">Créer mon compte</button>
+</form>
+
+<div class="auth-bottom">
+  Tu as déjà un compte ?
+  <a routerLink="/connexion">Se connecter</a>
+</div>

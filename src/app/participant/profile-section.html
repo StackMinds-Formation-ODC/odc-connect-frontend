@@ -1,0 +1,174 @@
+<section class="content-card" id="profile">
+  <div class="section-heading">
+    <div>
+      <h2>Mon profil</h2>
+      <p>Gérez vos informations personnelles et professionnelles.</p>
+    </div>
+  </div>
+
+  @if (account(); as a) {
+    @if (!editing()) {
+      <div class="profile-photo-display">
+        @if (a.profilePhoto) {
+          <img [src]="a.profilePhoto" alt="Photo de profil" />
+        } @else {
+          <div id="profilePhotoPlaceholder"><i class="fas fa-user"></i></div>
+        }
+        <div>
+          <strong>Photo de profil</strong>
+          <p>Votre photo personnelle</p>
+        </div>
+      </div>
+
+      <div class="profile-completion">
+        <div class="completion-header">
+          <div>
+            <h3>Complétion de votre profil</h3>
+            <p>Améliorez votre visibilité auprès des recruteurs.</p>
+          </div>
+          <strong>{{ completion() }}%</strong>
+        </div>
+        <div class="completion-progress">
+          <div class="completion-progress-bar" [style.width.%]="completion()"></div>
+        </div>
+        <p id="profileCompletionMessage">{{ message() }}</p>
+      </div>
+
+      <div class="profile-details">
+        <div>
+          <span>Nom complet</span><strong>{{ a.firstName }} {{ a.lastName }}</strong>
+        </div>
+        <div>
+          <span>Téléphone</span><strong>{{ a.phone || 'Non renseigné' }}</strong>
+        </div>
+        <div>
+          <span>Adresse e-mail</span><strong>{{ a.email || 'Non renseignée' }}</strong>
+        </div>
+        <div>
+          <span>Ville</span><strong>{{ a.city || 'Non renseignée' }}</strong>
+        </div>
+        <div>
+          <span>Formation</span><strong>{{ a.education || 'Non renseignée' }}</strong>
+        </div>
+        <div>
+          <span>Niveau d'études</span><strong>{{ a.level || 'Non renseigné' }}</strong>
+        </div>
+        <div>
+          <span>Compétences</span><strong>{{ a.skills || 'Non renseignées' }}</strong>
+        </div>
+        <div>
+          <span>Expérience professionnelle</span
+          ><strong>{{ a.experience || 'Non renseignée' }}</strong>
+        </div>
+        <div>
+          <span>Statut du compte</span><strong class="account-status">Compte approuvé</strong>
+        </div>
+      </div>
+
+      <button type="button" class="edit-profile-button" (click)="edit()">
+        <i class="fas fa-pen"></i> Modifier mon profil
+      </button>
+    } @else {
+      <form id="profileForm" [formGroup]="form" (ngSubmit)="save()">
+        <div class="form-group full-width">
+          <label for="editProfilePhoto">Choisir une photo de profil</label>
+          <input
+            #photo
+            type="file"
+            id="editProfilePhoto"
+            accept="image/png, image/jpeg, image/webp"
+            (change)="pickPhoto(photo)"
+          />
+          <div class="photo-preview-container">
+            @if (newPhoto(); as preview) {
+              <img [src]="preview" alt="Aperçu de la photo" />
+              <p>Aperçu de votre nouvelle photo.</p>
+            } @else {
+              <p>Aucune photo sélectionnée.</p>
+            }
+          </div>
+        </div>
+
+        <div class="profile-form-grid">
+          <div class="form-group">
+            <label for="editFirstName">Prénom</label>
+            <input type="text" id="editFirstName" formControlName="firstName" required />
+          </div>
+          <div class="form-group">
+            <label for="editLastName">Nom</label>
+            <input type="text" id="editLastName" formControlName="lastName" required />
+          </div>
+          <div class="form-group">
+            <label for="editPhone">Téléphone</label>
+            <input type="tel" id="editPhone" formControlName="phone" />
+          </div>
+          <div class="form-group">
+            <label for="editEmail">Adresse e-mail</label>
+            <input type="email" id="editEmail" formControlName="email" />
+          </div>
+          <div class="form-group">
+            <label for="editCity">Ville de résidence</label>
+            <input
+              type="text"
+              id="editCity"
+              formControlName="city"
+              placeholder="Ex : Ouagadougou"
+            />
+          </div>
+          <div class="form-group">
+            <label for="editEducation">Établissement de formation</label>
+            <input
+              type="text"
+              id="editEducation"
+              formControlName="education"
+              placeholder="Nom de votre établissement"
+            />
+          </div>
+          <div class="form-group">
+            <label for="editLevel">Niveau d'études</label>
+            <select id="editLevel" formControlName="level">
+              <option value="">Sélectionner un niveau</option>
+              @for (level of levels; track level) {
+                <option [value]="level">{{ level }}</option>
+              }
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="editSkills">Compétences</label>
+            <textarea
+              id="editSkills"
+              formControlName="skills"
+              rows="3"
+              placeholder="Ex : HTML, CSS, JavaScript, Photoshop..."
+            ></textarea>
+          </div>
+          <div class="form-group full-width">
+            <label for="editExperience">Expérience professionnelle</label>
+            <textarea
+              id="editExperience"
+              formControlName="experience"
+              rows="4"
+              placeholder="Présentez vos expériences professionnelles..."
+            ></textarea>
+          </div>
+          <div class="form-group full-width">
+            <label for="editBio">Présentation personnelle</label>
+            <textarea
+              id="editBio"
+              formControlName="bio"
+              rows="4"
+              placeholder="Parlez de vous, de vos objectifs et de vos ambitions..."
+            ></textarea>
+          </div>
+        </div>
+
+        <div class="profile-form-actions">
+          <button type="submit" class="save-profile-button">
+            <i class="fas fa-save"></i> Enregistrer les modifications
+          </button>
+          <button type="button" class="cancel-profile-button" (click)="cancel()">Annuler</button>
+        </div>
+      </form>
+    }
+  }
+</section>
