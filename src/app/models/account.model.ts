@@ -35,7 +35,13 @@ export type Profile = Pick<
   | 'bio'
   | 'profilePhoto'
 > & {
-  matricule?: string;
+  odcRegistrationNumber?: string;
+  job?: string;
+  centerOfInterest?: string;
+  whatsappPhone?: string;
+  githubUrl?: string;
+  linkedinUrl?: string;
+  hasCv?: boolean;
   /** Score calculé par le serveur ; absent pour le compte de démonstration. */
   completion?: number;
 };

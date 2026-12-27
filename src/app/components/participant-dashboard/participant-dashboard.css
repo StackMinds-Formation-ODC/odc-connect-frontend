@@ -183,6 +183,9 @@ body {
 
 .dashboard-content {
     max-width: 1120px;
+}
+
+app-participant-home {
     display: flex;
     flex-direction: column;
     gap: 24px;
@@ -241,7 +244,6 @@ body {
     padding: 32px;
     border-radius: var(--r-lg);
     background: var(--surface);
-    scroll-margin-top: 90px;
 }
 
 .section-heading {

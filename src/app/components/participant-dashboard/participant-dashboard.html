@@ -20,16 +20,29 @@
     </div>
 
     <nav class="sidebar-nav">
-      <a href="/participant" class="nav-link active" (click)="goTo($event)"
+      <a
+        routerLink="/participant"
+        routerLinkActive="active"
+        ariaCurrentWhenActive="page"
+        [routerLinkActiveOptions]="{ exact: true }"
+        class="nav-link"
+        (click)="menuOpen.set(false)"
         ><i class="fas fa-th-large"></i> Tableau de bord</a
       >
-      <a href="/participant#profile" class="nav-link" (click)="goTo($event, 'profile')"
-        ><i class="fas fa-user"></i> Mon profil</a
-      >
-      <a href="/participant#offers" class="nav-link" (click)="goTo($event, 'offers')"
+      <a
+        routerLink="/participant/offres"
+        routerLinkActive="active"
+        ariaCurrentWhenActive="page"
+        class="nav-link"
+        (click)="menuOpen.set(false)"
         ><i class="fas fa-briefcase"></i> Offres disponibles</a
       >
-      <a href="/participant#applications" class="nav-link" (click)="goTo($event, 'applications')"
+      <a
+        routerLink="/participant/candidatures"
+        routerLinkActive="active"
+        ariaCurrentWhenActive="page"
+        class="nav-link"
+        (click)="menuOpen.set(false)"
         ><i class="fas fa-file-alt"></i> Mes candidatures</a
       >
     </nav>
@@ -63,50 +76,7 @@
     </header>
 
     <section class="dashboard-content">
-      <div class="welcome-card">
-        <div>
-          <h1>Bonjour, {{ account()?.lastName }} !</h1>
-          <p>Retrouvez vos opportunités professionnelles et suivez votre parcours.</p>
-        </div>
-      </div>
-
-      <div class="stats-grid">
-        <div class="stat-card">
-          <div>
-            <p>Offres disponibles</p>
-            <h2>{{ offers().length }}</h2>
-          </div>
-        </div>
-        <div class="stat-card">
-          <div>
-            <p>Mes candidatures</p>
-            <h2>0</h2>
-          </div>
-        </div>
-        <div class="stat-card">
-          <div>
-            <p>Candidatures acceptées</p>
-            <h2>0</h2>
-          </div>
-        </div>
-      </div>
-
-      <app-profile-section />
-      <app-offers-section />
-
-      <section class="content-card" id="applications">
-        <div class="section-heading">
-          <div>
-            <h2>Mes candidatures</h2>
-            <p>Suivez vos demandes de candidature.</p>
-          </div>
-        </div>
-        <div class="empty-state">
-          <i class="fas fa-file-alt"></i>
-          <h3>Aucune candidature</h3>
-          <p>Vos candidatures apparaîtront ici.</p>
-        </div>
-      </section>
+      <router-outlet />
     </section>
   </main>
 </div>

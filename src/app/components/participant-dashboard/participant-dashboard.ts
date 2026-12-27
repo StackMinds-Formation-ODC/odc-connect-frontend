@@ -1,17 +1,14 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, ViewEncapsulation, computed, inject, signal } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { ApiSessionService } from '../../services/api-session.service';
 import { AuthService } from '../../services/auth.service';
 import { initials } from '../../utils/initials';
-import { OffersService } from '../../services/offers.service';
 import { ParticipantProfileService } from '../../services/participant-profile.service';
-import { OffersSection } from '../offers-section/offers-section';
-import { ProfileSection } from '../profile-section/profile-section';
 
 @Component({
   selector: 'app-participant-dashboard',
-  imports: [ProfileSection, OffersSection],
+  imports: [RouterLink, RouterLinkActive, RouterOutlet],
   templateUrl: './participant-dashboard.html',
   styleUrl: './participant-dashboard.css',
   encapsulation: ViewEncapsulation.None,
@@ -23,7 +20,6 @@ export class ParticipantDashboard {
   private readonly router = inject(Router);
 
   protected readonly account = this.profiles.profile;
-  protected readonly offers = inject(OffersService).offers;
   protected readonly menuOpen = signal(false);
   protected readonly initials = computed(() => {
     const account = this.account();
@@ -32,14 +28,6 @@ export class ParticipantDashboard {
 
   constructor() {
     this.profiles.load().subscribe({ error: (error) => this.fail(error) });
-  }
-
-  protected goTo(event: Event, id?: string): void {
-    // Avec <base href="/">, un lien « #id » rechargerait l'accueil.
-    event.preventDefault();
-    this.menuOpen.set(false);
-    if (id) document.getElementById(id)?.scrollIntoView();
-    else window.scrollTo(0, 0);
   }
 
   protected logout(): void {

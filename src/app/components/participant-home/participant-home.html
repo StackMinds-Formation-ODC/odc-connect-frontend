@@ -1,0 +1,29 @@
+<div class="welcome-card">
+  <div>
+    <h1>Bonjour, {{ account()?.lastName }} !</h1>
+    <p>Retrouvez vos opportunités professionnelles et suivez votre parcours.</p>
+  </div>
+</div>
+
+<div class="stats-grid">
+  <div class="stat-card">
+    <div>
+      <p>Offres disponibles</p>
+      <h2>{{ offers().length }}</h2>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div>
+      <p>Mes candidatures</p>
+      <h2>0</h2>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div>
+      <p>Candidatures acceptées</p>
+      <h2>0</h2>
+    </div>
+  </div>
+</div>
+
+<app-profile-section />

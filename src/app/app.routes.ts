@@ -16,12 +16,33 @@ export const routes: Routes = [
   },
   {
     path: 'participant',
-    title: 'Mon espace | ODC Connect',
     canActivate: [participantGuard],
     loadComponent: () =>
       import('./components/participant-dashboard/participant-dashboard').then(
         (m) => m.ParticipantDashboard,
       ),
+    children: [
+      {
+        path: '',
+        title: 'Mon espace | ODC Connect',
+        loadComponent: () =>
+          import('./components/participant-home/participant-home').then((m) => m.ParticipantHome),
+      },
+      {
+        path: 'offres',
+        title: 'Offres disponibles | ODC Connect',
+        loadComponent: () =>
+          import('./components/offers-section/offers-section').then((m) => m.OffersSection),
+      },
+      {
+        path: 'candidatures',
+        title: 'Mes candidatures | ODC Connect',
+        loadComponent: () =>
+          import('./components/applications-section/applications-section').then(
+            (m) => m.ApplicationsSection,
+          ),
+      },
+    ],
   },
   {
     path: 'admin',

@@ -7,44 +7,56 @@
   </div>
 
   @if (account(); as a) {
-    @if (!editing()) {
-      <div class="profile-photo-display">
-        @if (a.profilePhoto) {
-          <img [src]="a.profilePhoto" alt="Photo de profil" />
-        } @else {
-          <div id="profilePhotoPlaceholder"><i class="fas fa-user"></i></div>
+    <div class="profile-photo-display">
+      @if (a.profilePhoto) {
+        <img [src]="a.profilePhoto" alt="Photo de profil" />
+      } @else {
+        <div id="profilePhotoPlaceholder"><i class="fas fa-user"></i></div>
+      }
+      <div>
+        <strong>{{ a.firstName }} {{ a.lastName }}</strong>
+        <p>{{ a.job || 'Titre non renseigné' }}</p>
+        @if (editable()) {
+          <label class="file-button">
+            <i class="fas fa-camera"></i> Changer la photo
+            <input
+              #photo
+              type="file"
+              id="editProfilePhoto"
+              accept="image/png, image/jpeg, image/webp"
+              (change)="pickPhoto(photo)"
+            />
+          </label>
         }
+      </div>
+    </div>
+
+    <div class="profile-completion">
+      <div class="completion-header">
         <div>
-          <strong>Photo de profil</strong>
-          <p>Votre photo personnelle</p>
+          <h3>Complétion de votre profil</h3>
+          <p>Améliorez votre visibilité auprès des recruteurs.</p>
         </div>
+        <strong>{{ completion() }}%</strong>
       </div>
-
-      <div class="profile-completion">
-        <div class="completion-header">
-          <div>
-            <h3>Complétion de votre profil</h3>
-            <p>Améliorez votre visibilité auprès des recruteurs.</p>
-          </div>
-          <strong>{{ completion() }}%</strong>
-        </div>
-        <div class="completion-progress">
-          <div class="completion-progress-bar" [style.width.%]="completion()"></div>
-        </div>
-        <p id="profileCompletionMessage">{{ message() }}</p>
+      <div class="completion-progress">
+        <div class="completion-progress-bar" [style.width.%]="completion()"></div>
       </div>
+      <p id="profileCompletionMessage">{{ completionText() }}</p>
+    </div>
 
+    @if (!editing()) {
       <div class="profile-details">
-        <div>
-          <span>Nom complet</span><strong>{{ a.firstName }} {{ a.lastName }}</strong>
-        </div>
-        @if (a.matricule) {
+        @if (a.odcRegistrationNumber) {
           <div>
-            <span>Matricule ODC</span><strong>{{ a.matricule }}</strong>
+            <span>Matricule ODC</span><strong>{{ a.odcRegistrationNumber }}</strong>
           </div>
         }
         <div>
           <span>Téléphone</span><strong>{{ a.phone || 'Non renseigné' }}</strong>
+        </div>
+        <div>
+          <span>WhatsApp</span><strong>{{ a.whatsappPhone || 'Non renseigné' }}</strong>
         </div>
         <div>
           <span>Adresse e-mail</span><strong>{{ a.email || 'Non renseignée' }}</strong>
@@ -53,126 +65,136 @@
           <span>Ville</span><strong>{{ a.city || 'Non renseignée' }}</strong>
         </div>
         <div>
-          <span>Formation</span><strong>{{ a.education || 'Non renseignée' }}</strong>
+          <span>GitHub</span>
+          <strong>
+            @if (a.githubUrl) {
+              <a [href]="a.githubUrl" target="_blank" rel="noopener">{{ a.githubUrl }}</a>
+            } @else {
+              Non renseigné
+            }
+          </strong>
         </div>
         <div>
-          <span>Niveau d'études</span><strong>{{ a.level || 'Non renseigné' }}</strong>
+          <span>LinkedIn</span>
+          <strong>
+            @if (a.linkedinUrl) {
+              <a [href]="a.linkedinUrl" target="_blank" rel="noopener">{{ a.linkedinUrl }}</a>
+            } @else {
+              Non renseigné
+            }
+          </strong>
         </div>
         <div>
-          <span>Compétences</span><strong>{{ a.skills || 'Non renseignées' }}</strong>
-        </div>
-        <div>
-          <span>Expérience professionnelle</span
-          ><strong>{{ a.experience || 'Non renseignée' }}</strong>
+          <span>Centres d’intérêt</span
+          ><strong>{{ a.centerOfInterest || 'Non renseignés' }}</strong>
         </div>
         <div>
           <span>Statut du compte</span><strong class="account-status">Compte approuvé</strong>
         </div>
       </div>
 
+      <div class="profile-bio">
+        <span>Présentation</span>
+        <p>{{ a.bio || 'Non renseignée' }}</p>
+      </div>
+
       @if (editable()) {
+        <div class="profile-cv">
+          <strong><i class="fas fa-file-pdf"></i> Mon CV</strong>
+          @if (a.hasCv) {
+            <button type="button" class="cancel-profile-button" (click)="downloadCv()">
+              Télécharger
+            </button>
+          }
+          <label class="file-button">
+            <i class="fas fa-upload"></i> {{ a.hasCv ? 'Remplacer' : 'Envoyer un PDF' }}
+            <input #cv type="file" id="editCv" accept="application/pdf" (change)="pickCv(cv)" />
+          </label>
+        </div>
+
         <button type="button" class="edit-profile-button" (click)="edit()">
           <i class="fas fa-pen"></i> Modifier mon profil
         </button>
       } @else {
-        <p>La modification du profil n'est pas encore disponible.</p>
+        <p>La modification n'est pas disponible pour un compte de démonstration.</p>
       }
     } @else {
       <form id="profileForm" [formGroup]="form" (ngSubmit)="save()">
-        <div class="form-group full-width">
-          <label for="editProfilePhoto">Choisir une photo de profil</label>
-          <input
-            #photo
-            type="file"
-            id="editProfilePhoto"
-            accept="image/png, image/jpeg, image/webp"
-            (change)="pickPhoto(photo)"
-          />
-          <div class="photo-preview-container">
-            @if (newPhoto(); as preview) {
-              <img [src]="preview" alt="Aperçu de la photo" />
-              <p>Aperçu de votre nouvelle photo.</p>
-            } @else {
-              <p>Aucune photo sélectionnée.</p>
-            }
-          </div>
-        </div>
-
         <div class="profile-form-grid">
           <div class="form-group">
-            <label for="editFirstName">Prénom</label>
-            <input type="text" id="editFirstName" formControlName="firstName" required />
+            <label for="editFirstName">Prénom *</label>
+            <input type="text" id="editFirstName" formControlName="firstName" maxlength="100" />
           </div>
           <div class="form-group">
-            <label for="editLastName">Nom</label>
-            <input type="text" id="editLastName" formControlName="lastName" required />
+            <label for="editLastName">Nom *</label>
+            <input type="text" id="editLastName" formControlName="lastName" maxlength="100" />
           </div>
           <div class="form-group">
-            <label for="editPhone">Téléphone</label>
-            <input type="tel" id="editPhone" formControlName="phone" />
+            <label for="editJob">Titre professionnel</label>
+            <input
+              type="text"
+              id="editJob"
+              formControlName="job"
+              maxlength="150"
+              placeholder="Ex : Développeur web et mobile"
+            />
           </div>
           <div class="form-group">
-            <label for="editEmail">Adresse e-mail</label>
-            <input type="email" id="editEmail" formControlName="email" />
+            <label for="editEmail">Adresse e-mail *</label>
+            <input type="email" id="editEmail" formControlName="email" maxlength="254" />
+          </div>
+          <div class="form-group">
+            <label for="editWhatsapp">WhatsApp</label>
+            <input
+              type="tel"
+              id="editWhatsapp"
+              formControlName="whatsappPhone"
+              maxlength="20"
+              placeholder="+226 ..."
+            />
           </div>
           <div class="form-group">
             <label for="editCity">Ville de résidence</label>
+            <input type="text" id="editCity" formControlName="city" maxlength="100" />
+          </div>
+          <div class="form-group">
+            <label for="editGithub">GitHub</label>
             <input
               type="text"
-              id="editCity"
-              formControlName="city"
-              placeholder="Ex : Ouagadougou"
+              id="editGithub"
+              formControlName="githubUrl"
+              placeholder="github.com/..."
             />
           </div>
           <div class="form-group">
-            <label for="editEducation">Établissement de formation</label>
+            <label for="editLinkedin">LinkedIn</label>
             <input
               type="text"
-              id="editEducation"
-              formControlName="education"
-              placeholder="Nom de votre établissement"
+              id="editLinkedin"
+              formControlName="linkedinUrl"
+              placeholder="linkedin.com/in/..."
             />
-          </div>
-          <div class="form-group">
-            <label for="editLevel">Niveau d'études</label>
-            <select id="editLevel" formControlName="level">
-              <option value="">Sélectionner un niveau</option>
-              @for (level of levels; track level) {
-                <option [value]="level">{{ level }}</option>
-              }
-            </select>
-          </div>
-          <div class="form-group">
-            <label for="editSkills">Compétences</label>
-            <textarea
-              id="editSkills"
-              formControlName="skills"
-              rows="3"
-              placeholder="Ex : HTML, CSS, JavaScript, Photoshop..."
-            ></textarea>
           </div>
           <div class="form-group full-width">
-            <label for="editExperience">Expérience professionnelle</label>
-            <textarea
-              id="editExperience"
-              formControlName="experience"
-              rows="4"
-              placeholder="Présentez vos expériences professionnelles..."
-            ></textarea>
+            <label for="editInterests">Centres d’intérêt</label>
+            <input
+              type="text"
+              id="editInterests"
+              formControlName="centerOfInterest"
+              maxlength="500"
+              placeholder="Séparés par des virgules"
+            />
           </div>
           <div class="form-group full-width">
             <label for="editBio">Présentation personnelle</label>
-            <textarea
-              id="editBio"
-              formControlName="bio"
-              rows="4"
-              placeholder="Parlez de vous, de vos objectifs et de vos ambitions..."
-            ></textarea>
+            <textarea id="editBio" formControlName="bio" rows="4" maxlength="2000"></textarea>
           </div>
         </div>
 
+        <p class="form-error" role="alert">{{ message() }}</p>
+
         <div class="profile-form-actions">
-          <button type="submit" class="save-profile-button">
+          <button type="submit" class="save-profile-button" [disabled]="sending()">
             <i class="fas fa-save"></i> Enregistrer les modifications
           </button>
           <button type="button" class="cancel-profile-button" (click)="cancel()">Annuler</button>
@@ -181,3 +203,9 @@
     }
   }
 </section>
+
+@if (editable() && account()) {
+  @for (list of lists; track list.resource) {
+    <app-profile-list [config]="list" (changed)="refresh()" />
+  }
+}

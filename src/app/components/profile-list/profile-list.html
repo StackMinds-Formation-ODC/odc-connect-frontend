@@ -1,0 +1,94 @@
+<section class="content-card profile-list">
+  <div class="section-heading">
+    <h2>{{ config().title }}</h2>
+    @if (!form()) {
+      <button type="button" class="edit-profile-button add-item" (click)="open()">
+        <i class="fas fa-plus"></i> {{ config().addLabel }}
+      </button>
+    }
+  </div>
+
+  @if (form(); as group) {
+    <form class="item-form" [formGroup]="group" (ngSubmit)="save()">
+      <div class="profile-form-grid">
+        @for (field of config().fields; track field.name) {
+          <div class="form-group" [class.full-width]="field.type === 'textarea'">
+            <label [for]="config().resource + '-' + field.name">
+              {{ field.label }}{{ field.required ? ' *' : '' }}
+            </label>
+            @switch (field.type) {
+              @case ('select') {
+                <select [id]="config().resource + '-' + field.name" [formControlName]="field.name">
+                  <option value="">Sélectionner</option>
+                  @for (option of field.options; track option.value) {
+                    <option [value]="option.value">{{ option.label }}</option>
+                  }
+                </select>
+              }
+              @case ('textarea') {
+                <textarea
+                  [id]="config().resource + '-' + field.name"
+                  [formControlName]="field.name"
+                  rows="3"
+                  maxlength="2000"
+                ></textarea>
+              }
+              @default {
+                <input
+                  [type]="field.type === 'url' ? 'text' : field.type"
+                  [id]="config().resource + '-' + field.name"
+                  [formControlName]="field.name"
+                  [attr.list]="field.suggestions ? config().resource + '-suggestions' : null"
+                />
+              }
+            }
+            @if (field.suggestions) {
+              <datalist [id]="config().resource + '-suggestions'">
+                @for (suggestion of suggestions(); track suggestion) {
+                  <option [value]="suggestion"></option>
+                }
+              </datalist>
+            }
+          </div>
+        }
+      </div>
+
+      <p class="form-error" role="alert">{{ message() }}</p>
+
+      <div class="profile-form-actions">
+        <button type="submit" class="save-profile-button" [disabled]="sending()">
+          Enregistrer
+        </button>
+        <button type="button" class="cancel-profile-button" (click)="close()">Annuler</button>
+      </div>
+    </form>
+  }
+
+  @for (item of items(); track item.id) {
+    @let view = config().view(item);
+    <article class="profile-item">
+      <div>
+        <h3>{{ view.title }}</h3>
+        @if (view.details) {
+          <p class="item-details">{{ view.details }}</p>
+        }
+        @if (view.text) {
+          <p>{{ view.text }}</p>
+        }
+        @if (view.link) {
+          <a [href]="view.link" target="_blank" rel="noopener">{{ view.link }}</a>
+        }
+      </div>
+      <div class="item-actions">
+        <button type="button" [attr.aria-label]="'Modifier ' + view.title" (click)="open(item)">
+          <i class="fas fa-pen"></i>
+        </button>
+        <button type="button" [attr.aria-label]="'Retirer ' + view.title" (click)="remove(item)">
+          <i class="fas fa-trash"></i>
+        </button>
+      </div>
+    </article>
+  } @empty {
+    <p class="item-details">{{ config().empty }}</p>
+  }
+</section>
