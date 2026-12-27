@@ -3,6 +3,7 @@ import { CanActivateFn, Router } from '@angular/router';
 import { AccountStore } from '../services/account-store.service';
 import { ApiSessionService } from '../services/api-session.service';
 import { OtpService } from '../services/otp.service';
+import { RegistrationService } from '../services/registration.service';
 
 const redirect = (url: string) => inject(Router).parseUrl(url);
 
@@ -15,8 +16,8 @@ export const participantGuard: CanActivateFn = () => {
 export const adminGuard: CanActivateFn = () =>
   inject(ApiSessionService).role === 'ADMIN' || redirect('/admin/connexion');
 
-export const registrationGuard: CanActivateFn = () =>
-  !!inject(OtpService).get('registration') || redirect('/inscription');
+export const profileGuard: CanActivateFn = () =>
+  !!inject(RegistrationService).current?.verificationToken || redirect('/inscription');
 
 export const recoveryGuard: CanActivateFn = () =>
   !!inject(OtpService).get('recovery') || redirect('/mot-de-passe-oublie');

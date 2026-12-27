@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { AccountStatus } from '../models/account.model';
 import { AccountStore } from './account-store.service';
 import { AuthService } from './auth.service';
 import { OtpService } from './otp.service';
@@ -24,11 +25,12 @@ describe('Règles de démonstration', () => {
     otp = TestBed.inject(OtpService);
   });
 
-  const approve = () => store.save({ ...store.account()!, status: 'approved' });
+  const create = (status: AccountStatus) =>
+    store.save({ ...data, role: 'participant', status, failedAttempts: 0, blockedUntil: 0 });
+  const approve = () => create('approved');
 
   it('refuse la connexion tant que le compte n’est pas validé', () => {
-    auth.register(data);
-    auth.confirmRegistration();
+    create('pending');
     expect(auth.login(data.phone, data.password, false)).toContain('attente');
     approve();
     expect(auth.login(data.phone, data.password, false)).toBeNull();
@@ -36,26 +38,24 @@ describe('Règles de démonstration', () => {
   });
 
   it('bloque le compte après 5 mots de passe erronés', () => {
-    auth.register(data);
     approve();
     for (let i = 0; i < 5; i++) auth.login(data.phone, 'faux', false);
     expect(auth.login(data.phone, data.password, false)).toContain('bloqué');
   });
 
   it('applique le nouveau mot de passe après réinitialisation', () => {
-    auth.register(data);
     approve();
     auth.resetPassword(data.phone, 'nouveaupass2');
     expect(auth.login(data.phone, 'nouveaupass2', false)).toBeNull();
   });
 
   it('bloque le code après 3 saisies erronées', () => {
-    const { code } = otp.issue('registration', data.phone);
+    const { code } = otp.issue('recovery', data.phone);
     const wrong = code === '000000' ? '111111' : '000000';
-    otp.verify('registration', wrong);
-    otp.verify('registration', wrong);
-    expect(otp.verify('registration', wrong).status).toBe('locked');
-    expect(otp.verify('registration', code).status).toBe('locked');
-    expect(otp.renew('registration')).toBeNull();
+    otp.verify('recovery', wrong);
+    otp.verify('recovery', wrong);
+    expect(otp.verify('recovery', wrong).status).toBe('locked');
+    expect(otp.verify('recovery', code).status).toBe('locked');
+    expect(otp.renew('recovery')).toBeNull();
   });
 });

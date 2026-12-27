@@ -24,6 +24,12 @@ export class AccountStore {
     this.state.set({ ...account });
   }
 
+  clear(): void {
+    localStorage.removeItem(ACCOUNT_KEY);
+    this.closeSession();
+    this.state.set(null);
+  }
+
   get loggedIn(): boolean {
     return !!(sessionStorage.getItem(SESSION_KEY) || localStorage.getItem(SESSION_KEY));
   }

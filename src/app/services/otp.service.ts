@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 
-export type OtpPurpose = 'registration' | 'recovery';
+export type OtpPurpose = 'recovery';
 
 export interface OtpChallenge {
   destination: string;
@@ -18,7 +18,7 @@ export const OTP_DURATION_MS = 5 * 60 * 1000;
 export const OTP_LOCK_MS = 15 * 60 * 1000;
 export const OTP_MAX_ATTEMPTS = 3;
 
-/** Codes simulés dans le navigateur. En production, l'API les génère, les envoie et les vérifie. */
+/** Récupération de mot de passe : codes simulés dans le navigateur. En production, l'API les génère, les envoie et les vérifie. */
 @Injectable({ providedIn: 'root' })
 export class OtpService {
   get(purpose: OtpPurpose): OtpChallenge | null {

@@ -1,51 +1,52 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
-import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
-import { AuthService } from '../../services/auth.service';
-import { OtpService } from '../../services/otp.service';
-import { isPhone } from '../../utils/phone';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
+import { Registration, RegistrationService, apiMessage } from '../../services/registration.service';
+import { isPhone, normalizePhone } from '../../utils/phone';
+import { VerifyOtp } from '../verify-otp/verify-otp';
 
+/** Page 1 sur 2 : le numéro, qui doit figurer dans le vivier ODC, puis le code reçu par SMS. */
 @Component({
   selector: 'app-register',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, VerifyOtp],
   templateUrl: './register.html',
 })
 export class Register {
-  private readonly auth = inject(AuthService);
-  private readonly otp = inject(OtpService);
-  private readonly router = inject(Router);
-
-  protected readonly showPassword = signal(false);
-  protected readonly form = inject(NonNullableFormBuilder).group({
-    firstName: '',
-    lastName: '',
-    phone: '',
-    email: '',
-    password: '',
-    confirmation: '',
-  });
+  private readonly registration = inject(RegistrationService);
+  protected readonly phone = new FormControl('', { nonNullable: true });
+  protected readonly message = signal('');
+  protected readonly sending = signal(false);
+  /** Vrai tant qu'un code attend d'être saisi (y compris après un rechargement de la page). */
+  protected readonly codeSent = signal(!!this.pending());
 
   protected submit(): void {
-    const raw = this.form.getRawValue();
-    const firstName = raw.firstName.trim();
-    const lastName = raw.lastName.trim();
-    const phone = raw.phone.trim();
-    const email = raw.email.trim();
-    const { password, confirmation } = raw;
-
-    if (!firstName || !lastName || !phone || !password || !confirmation) {
-      alert('Veuillez remplir les champs obligatoires.');
-    } else if (!isPhone(phone)) {
-      alert('Veuillez saisir un numéro de téléphone valide.');
-    } else if (password.length < 8) {
-      alert('Le mot de passe doit contenir au moins 8 caractères.');
-    } else if (password !== confirmation) {
-      alert('Les mots de passe ne correspondent pas.');
-    } else if (!this.auth.register({ firstName, lastName, phone, email, password })) {
-      alert('Un compte utilisant ces coordonnées existe déjà.');
-    } else {
-      this.otp.issue('registration', phone);
-      void this.router.navigateByUrl('/verification');
+    if (!isPhone(this.phone.value)) {
+      this.message.set('Veuillez saisir un numéro de téléphone valide.');
+      return;
     }
+    this.message.set('');
+    const phone = normalizePhone(this.phone.value);
+    // Un code encore valable pour ce numéro : inutile d'en redemander un (refusé avant 60 s).
+    if (this.pending()?.phone === phone.replace(/^(\+|00)?226(?=\d{8}$)/, '')) {
+      this.codeSent.set(true);
+      return;
+    }
+    this.sending.set(true);
+    this.registration.requestCode(phone).subscribe({
+      next: () => {
+        this.sending.set(false);
+        this.codeSent.set(true);
+      },
+      error: (error: HttpErrorResponse) => {
+        this.message.set(apiMessage(error));
+        this.sending.set(false);
+      },
+    });
+  }
+
+  private pending(): Registration | null {
+    const current = this.registration.current;
+    return current && !current.verificationToken && Date.now() < current.expiresAt ? current : null;
   }
 }

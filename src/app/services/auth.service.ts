@@ -64,36 +64,6 @@ export class AuthService {
     this.store.closeSession();
   }
 
-  /** Renvoie `false` si un compte utilise déjà ces coordonnées. */
-  register(
-    data: Pick<Account, 'firstName' | 'lastName' | 'phone' | 'email' | 'password'>,
-  ): boolean {
-    const existing = this.store.reload();
-    if (
-      existing &&
-      ((data.email && existing.email === data.email) ||
-        (data.phone && existing.phone === data.phone))
-    ) {
-      return false;
-    }
-    this.store.closeSession();
-    this.store.save({
-      ...data,
-      role: 'participant',
-      status: 'unverified',
-      failedAttempts: 0,
-      blockedUntil: 0,
-    });
-    return true;
-  }
-
-  confirmRegistration(): boolean {
-    const account = this.store.reload();
-    if (!account) return false;
-    this.store.save({ ...account, status: 'pending' });
-    return true;
-  }
-
   resetPassword(identifier: string, password: string): void {
     const account = this.store.reload();
     if (account && this.matches(account, identifier)) {

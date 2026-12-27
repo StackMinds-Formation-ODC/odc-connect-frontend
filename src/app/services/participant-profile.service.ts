@@ -12,7 +12,7 @@ interface ProfileDto {
   phone: string;
   email: string;
   bio: string | null;
-  matriculeOdc: string;
+  matriculeOdc: string | null;
   completionScore: number;
 }
 
@@ -22,7 +22,7 @@ const toProfile = (dto: ProfileDto): Profile => ({
   phone: dto.phone,
   email: dto.email,
   bio: dto.bio ?? '',
-  matricule: dto.matriculeOdc,
+  matricule: dto.matriculeOdc ?? undefined,
   completion: dto.completionScore,
 });
 

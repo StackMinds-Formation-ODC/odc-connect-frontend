@@ -30,17 +30,16 @@ export class Home {
     {
       icon: 'fa-handshake',
       title: 'Un réseau de confiance',
-      text: "Les comptes des participants sont validés par l'équipe Orange Digital Center.",
+      text: "L'inscription est réservée aux numéros connus de l'Orange Digital Center.",
     },
   ];
 
   protected readonly steps = [
     {
       title: 'Créez votre compte',
-      text: 'Avec votre numéro de téléphone ou votre adresse e-mail.',
+      text: 'Avec votre numéro de téléphone connu d’ODC.',
     },
     { title: 'Vérifiez votre identité', text: 'Saisissez le code de vérification reçu.' },
-    { title: 'Attendez la validation', text: "L'équipe ODC examine et valide votre compte." },
     {
       title: 'Découvrez les offres',
       text: 'Complétez votre profil et consultez les opportunités.',

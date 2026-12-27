@@ -2,8 +2,8 @@ import { Routes } from '@angular/router';
 import {
   adminGuard,
   participantGuard,
+  profileGuard,
   recoveryGuard,
-  registrationGuard,
   resetGuard,
 } from './guards/guards';
 
@@ -68,13 +68,14 @@ export const routes: Routes = [
         },
       },
       {
-        path: 'verification',
-        title: 'Vérification du compte | ODC Connect',
-        canActivate: [registrationGuard],
-        loadComponent: () => import('./components/verify-otp/verify-otp').then((m) => m.VerifyOtp),
+        path: 'inscription/profil',
+        title: 'Ton profil | ODC Connect',
+        canActivate: [profileGuard],
+        loadComponent: () =>
+          import('./components/register-profile/register-profile').then((m) => m.RegisterProfile),
         data: {
-          heading: 'Chaque opportunité commence par une connexion.',
-          text: 'Vérifie ton identité pour poursuivre ton inscription et rejoindre la communauté ODC Connect.',
+          heading: 'Construis ton avenir professionnel.',
+          text: 'Présente-toi aux entreprises partenaires de la communauté ODC Connect.',
         },
       },
       {
