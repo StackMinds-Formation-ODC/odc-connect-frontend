@@ -1,0 +1,96 @@
+<section class="content-card company-create">
+  <div class="section-heading">
+    <div>
+      <h2>Créer un compte entreprise</h2>
+      <p>Mot de passe par défaut : password123, à changer à la première connexion.</p>
+    </div>
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="submit()">
+    <label>
+      Nom de l'entreprise *
+      <input type="text" formControlName="companyName" maxlength="150" required />
+    </label>
+    <label>
+      Téléphone *
+      <input type="tel" formControlName="phone" placeholder="+226 70 00 00 00" required />
+    </label>
+    <label>
+      E-mail
+      <input type="email" formControlName="email" placeholder="nomdelentreprise@gmail.com" />
+    </label>
+    <label>
+      Secteur
+      <input type="text" formControlName="sector" maxlength="100" />
+    </label>
+    <button type="submit" class="action-btn approve-btn" [disabled]="saving()">
+      <i class="fa-solid fa-plus"></i> Créer le compte
+    </button>
+  </form>
+</section>
+
+<section class="content-card">
+  <div class="section-heading">
+    <div>
+      <h2>Entreprises</h2>
+      <p>{{ list.total() }} compte{{ list.total() > 1 ? 's' : '' }}</p>
+    </div>
+  </div>
+
+  <div class="table-container">
+    <table>
+      <thead>
+        <tr>
+          <th>Entreprise</th>
+          <th>E-mail</th>
+          <th>Téléphone</th>
+          <th>Mot de passe</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (c of list.items(); track c.id) {
+          <tr>
+            <td>
+              <span class="participant-name">{{ c.companyName }}</span>
+            </td>
+            <td>{{ c.email }}</td>
+            <td>{{ c.phone }}</td>
+            <td>
+              <span class="status" [class]="c.mustChangePassword ? 'pending' : 'approved'">
+                {{ c.mustChangePassword ? 'Par défaut' : 'Personnalisé' }}
+              </span>
+            </td>
+            <td>
+              <div class="action-buttons">
+                <button type="button" class="action-btn detail-btn" (click)="selected.set(c)">
+                  <i class="fa-solid fa-eye"></i> Détail
+                </button>
+                @if (c.status === 'APPROVED') {
+                  <button type="button" class="action-btn revoke-btn" (click)="revoke(c)">
+                    <i class="fa-solid fa-ban"></i> Révoquer
+                  </button>
+                } @else {
+                  <button type="button" class="action-btn restore-btn" (click)="restore(c)">
+                    <i class="fa-solid fa-rotate-left"></i> Rétablir
+                  </button>
+                }
+              </div>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <app-pagination
+    label="Pagination des entreprises"
+    [page]="list.page()"
+    [totalPages]="list.totalPages()"
+    (pageChange)="list.goTo($event)"
+  />
+</section>
+
+@if (selected(); as company) {
+  <app-company-modal [company]="company" (closed)="selected.set(null)" />
+}

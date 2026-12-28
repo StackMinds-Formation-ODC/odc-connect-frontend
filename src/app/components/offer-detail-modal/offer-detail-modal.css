@@ -1,0 +1,9 @@
+.poster {
+  display: block;
+  width: 100%;
+  max-height: 320px;
+  margin-top: 20px;
+  object-fit: contain;
+  border-radius: var(--r-md);
+  background: var(--sand);
+}

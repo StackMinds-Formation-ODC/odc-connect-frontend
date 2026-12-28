@@ -1,0 +1,52 @@
+<a href="/inscription" class="back-link" (click)="$event.preventDefault(); changeNumber.emit()">
+  <i class="fa-solid fa-arrow-left"></i> Changer de numéro
+</a>
+
+<div class="otp-icon"><i class="fa-solid fa-shield-halved"></i></div>
+
+<div class="form-heading">
+  <h2>Vérifie ton numéro</h2>
+  <p>Saisis le code à 6 chiffres reçu par SMS.</p>
+</div>
+
+<div class="otp-destination">Code envoyé au : {{ state()?.phone }}</div>
+
+<form (submit)="$event.preventDefault(); verify()">
+  <div class="form-group">
+    <label for="otpCode">Code de vérification</label>
+    <input
+      type="text"
+      id="otpCode"
+      class="otp-code-input"
+      [formControl]="code"
+      placeholder="000000"
+      maxlength="6"
+      inputmode="numeric"
+      autocomplete="one-time-code"
+      required
+    />
+  </div>
+
+  <div class="otp-timer">
+    <i class="fa-regular fa-clock"></i>
+    Code valable pendant :
+    <strong>{{ countdown() }}</strong>
+  </div>
+
+  <button type="submit" class="submit-btn" [disabled]="busy() || expired()">
+    Vérifier mon numéro
+  </button>
+</form>
+
+<button type="button" class="resend-btn" [disabled]="busy() || resendWait() > 0" (click)="resend()">
+  Renvoyer le code
+  @if (resendWait() > 0) {
+    ({{ resendWait() }} s)
+  }
+</button>
+
+@if (state()?.demoCode; as demoCode) {
+  <div class="demo-code">
+    Mode développement : aucun SMS n'est envoyé, ton code est {{ demoCode }}.
+  </div>
+}

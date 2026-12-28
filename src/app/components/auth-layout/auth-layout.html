@@ -1,0 +1,46 @@
+<main class="auth-container" [class.company]="visual().theme === 'company'">
+  <section class="auth-visual">
+    <a routerLink="/" class="brand">
+      @let dark = visual().theme === 'company' ? '-dark' : '';
+      <picture>
+        <!-- Écran peu haut : le logo en ligne laisse la place au texte. -->
+        <source
+          media="(max-height: 740px)"
+          [attr.srcset]="'images/logo/horizontal' + dark + '.png'"
+          width="679"
+          height="96"
+        />
+        <img
+          [src]="'images/logo/stacked' + dark + '.png'"
+          alt="ODC Connect, emploi, stages et missions"
+          width="640"
+          height="553"
+        />
+      </picture>
+    </a>
+
+    <div class="visual-card">
+      <h1>{{ visual().heading }}</h1>
+      <p>{{ visual().text }}</p>
+      @if (visual().points; as points) {
+        <ul>
+          @for (point of points; track point) {
+            <li>{{ point }}</li>
+          }
+        </ul>
+      }
+    </div>
+  </section>
+
+  <section class="auth-form-section">
+    <a routerLink="/" class="mobile-brand odc-logo">
+      <img src="images/logo/horizontal.png" alt="ODC Connect" width="679" height="96" />
+    </a>
+
+    <div class="form-wrapper">
+      <router-outlet />
+    </div>
+
+    <p class="auth-footer">© 2026 ODC Connect · Orange Digital Center</p>
+  </section>
+</main>

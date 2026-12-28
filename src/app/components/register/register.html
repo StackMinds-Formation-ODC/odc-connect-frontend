@@ -1,0 +1,33 @@
+@if (codeSent()) {
+  <app-verify-otp (changeNumber)="codeSent.set(false)" />
+} @else {
+  <a routerLink="/connexion" class="back-link">
+    <i class="fa-solid fa-arrow-left"></i> Retour à la connexion
+  </a>
+
+  <div class="form-heading">
+    <h2>Créer un compte</h2>
+    <p>Saisis ton numéro : il doit être enregistré auprès d'ODC.</p>
+  </div>
+
+  <form (submit)="$event.preventDefault(); submit()">
+    <div class="form-group">
+      <label for="phone">Numéro de téléphone</label>
+      <input
+        type="tel"
+        id="phone"
+        [formControl]="phone"
+        placeholder="+226 70 00 00 00"
+        autocomplete="tel"
+        required
+      />
+    </div>
+
+    <button type="submit" class="submit-btn" [disabled]="sending()">Recevoir le code</button>
+  </form>
+
+  <div class="auth-bottom">
+    Tu as déjà un compte ?
+    <a routerLink="/connexion">Se connecter</a>
+  </div>
+}

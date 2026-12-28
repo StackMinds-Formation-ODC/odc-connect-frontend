@@ -1,0 +1,72 @@
+<section class="box">
+  <h2>
+    <i class="fa-solid fa-users" aria-hidden="true"></i>Candidatures reçues ({{ list.total() }})
+  </h2>
+
+  <div class="filters" role="group" aria-label="Filtrer les candidatures">
+    <button
+      type="button"
+      class="filter"
+      [attr.aria-pressed]="!shortlistedOnly()"
+      (click)="filter(false)"
+    >
+      Toutes
+    </button>
+    <button
+      type="button"
+      class="filter"
+      [attr.aria-pressed]="shortlistedOnly()"
+      (click)="filter(true)"
+    >
+      Présélectionnées
+    </button>
+  </div>
+
+  @for (group of groups(); track group.offerId) {
+    <h3 class="offer-title">{{ group.title }}</h3>
+    <ul class="candidates">
+      @for (candidate of group.candidates; track candidate.id) {
+        <li>
+          <div class="who">
+            <strong>{{ candidate.firstName }} {{ candidate.lastName }}</strong>
+            <span class="muted">
+              @if (candidate.job) {
+                {{ candidate.job }} ·
+              }
+              reçue le {{ candidate.date }}
+            </span>
+            @if (candidate.meeting) {
+              <span class="meeting">
+                <i class="fa-regular fa-calendar-check" aria-hidden="true"></i> Entretien le
+                {{ candidate.meeting }}
+              </span>
+            }
+          </div>
+          <span class="badge" [attr.data-status]="candidate.status">{{
+            statusLabels[candidate.status]
+          }}</span>
+          <a class="btn-light" [routerLink]="['/entreprise/candidatures', candidate.id]"
+            >Voir le profil</a
+          >
+        </li>
+      }
+    </ul>
+  } @empty {
+    @if (list.loaded()) {
+      <p class="muted">
+        {{
+          shortlistedOnly()
+            ? 'Aucun candidat présélectionné pour le moment.'
+            : 'Aucune candidature pour le moment.'
+        }}
+      </p>
+    }
+  }
+
+  <app-pagination
+    label="Pagination des candidatures reçues"
+    [page]="list.page()"
+    [totalPages]="list.totalPages()"
+    (pageChange)="list.goTo($event)"
+  />
+</section>

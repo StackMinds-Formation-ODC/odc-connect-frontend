@@ -1,0 +1,19 @@
+<nav [attr.aria-label]="label()">
+  <button
+    type="button"
+    class="previous-page"
+    [disabled]="page() === 1"
+    (click)="pageChange.emit(page() - 1)"
+  >
+    <i class="fa-solid fa-chevron-left"></i> Précédent
+  </button>
+  <span aria-live="polite">Page {{ page() }} sur {{ totalPages() }}</span>
+  <button
+    type="button"
+    class="next-page"
+    [disabled]="page() === totalPages()"
+    (click)="pageChange.emit(page() + 1)"
+  >
+    Suivant <i class="fa-solid fa-chevron-right"></i>
+  </button>
+</nav>

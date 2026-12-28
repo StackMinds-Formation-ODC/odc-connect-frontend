@@ -1,0 +1,40 @@
+<dialog #box aria-labelledby="companyName" (cancel)="dismiss($event)">
+  <div class="head">
+    <div class="avatar" aria-hidden="true">{{ initials() }}</div>
+    <div class="identity">
+      <h2 id="companyName">{{ company().companyName }}</h2>
+      @if (company().sector) {
+        <p>{{ company().sector }}</p>
+      }
+      @if (company().status !== 'APPROVED') {
+        <p class="revoked">Accès révoqué</p>
+      }
+    </div>
+    <button type="button" class="close" aria-label="Fermer" (click)="closed.emit()">
+      <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+    </button>
+  </div>
+
+  <dl>
+    <dt>Téléphone</dt>
+    <dd>{{ company().phone }}</dd>
+    <dt>E-mail</dt>
+    <dd>{{ company().email }}</dd>
+    <dt>Secteur</dt>
+    <dd>{{ company().sector || 'Non renseigné' }}</dd>
+    <dt>Site web</dt>
+    <dd>
+      @if (company().website) {
+        <a [href]="company().website" target="_blank" rel="noopener noreferrer">{{
+          company().website
+        }}</a>
+      } @else {
+        Non renseigné
+      }
+    </dd>
+    <dt>Création du compte</dt>
+    <dd>{{ date() }}</dd>
+    <dt>Mot de passe</dt>
+    <dd>{{ company().mustChangePassword ? 'Par défaut' : 'Personnalisé' }}</dd>
+  </dl>
+</dialog>

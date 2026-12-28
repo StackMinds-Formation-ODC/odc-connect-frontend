@@ -1,0 +1,197 @@
+<div class="admin-layout">
+  <aside class="sidebar" [class.open]="menuOpen()">
+    <div class="sidebar-brand odc-logo">
+      <img src="images/logo/horizontal.png" alt="ODC Connect" width="679" height="96" />
+    </div>
+
+    <nav class="sidebar-nav">
+      <a routerLink="/admin" class="nav-link" [class.active]="!section"
+        ><i class="fa-solid fa-chart-pie"></i> <span>Tableau de bord</span></a
+      >
+      <a routerLink="/admin/entreprises" class="nav-link" [class.active]="section === 'companies'"
+        ><i class="fa-solid fa-building"></i> <span>Entreprises</span></a
+      >
+      <a routerLink="/admin/offres" class="nav-link" [class.active]="section === 'offers'"
+        ><i class="fa-solid fa-briefcase"></i> <span>Offres</span></a
+      >
+      <a
+        routerLink="/admin/candidatures"
+        class="nav-link"
+        [class.active]="section === 'applications'"
+        ><i class="fa-solid fa-file-lines"></i> <span>Candidatures</span></a
+      >
+    </nav>
+
+    <div class="sidebar-bottom">
+      <a routerLink="/admin/connexion" class="logout-link" (click)="logout()"
+        ><i class="fa-solid fa-right-from-bracket"></i> Déconnexion</a
+      >
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <header class="topbar">
+      <button
+        type="button"
+        class="menu-toggle"
+        aria-label="Ouvrir le menu"
+        (click)="menuOpen.set(!menuOpen())"
+      >
+        <i class="fa-solid fa-bars"></i>
+      </button>
+      <img
+        class="topbar-logo"
+        src="images/logo/icon.png"
+        alt="ODC Connect"
+        width="192"
+        height="192"
+      />
+      <div>
+        <h2>{{ title }}</h2>
+        <p>Bienvenue dans votre espace d'administration.</p>
+      </div>
+      <div class="topbar-right">
+        <button type="button" class="notification-btn" aria-label="Notifications">
+          <i class="fa-regular fa-bell"></i>
+          <span></span>
+        </button>
+        <button
+          type="button"
+          class="topbar-user"
+          aria-haspopup="dialog"
+          title="Mon compte"
+          (click)="accountOpen.set(true)"
+        >
+          <span class="admin-avatar">{{ account.initials() }}</span>
+          <span class="topbar-user-name"
+            ><strong>{{ account.name() }}</strong
+            ><small>Super Admin</small></span
+          >
+        </button>
+      </div>
+    </header>
+
+    <section class="dashboard-content">
+      @if (section === 'companies') {
+        <app-admin-companies />
+      } @else if (section === 'offers') {
+        <app-admin-offers />
+      } @else if (section === 'applications') {
+        <app-admin-applications />
+      } @else {
+        <div class="page-heading">
+          <div>
+            <h1>Vue d'ensemble</h1>
+            <p>Suivez l'activité de votre plateforme ODC Connect.</p>
+          </div>
+          <span class="current-date">{{ today }}</span>
+        </div>
+
+        <div class="stats-grid three">
+          <article class="stat-card">
+            <p>Total participants</p>
+            <h3>{{ stats().total }}</h3>
+            <small>Comptes enregistrés</small>
+          </article>
+          <article class="stat-card">
+            <p>Accès actifs</p>
+            <h3>{{ stats().active }}</h3>
+            <small>Peuvent se connecter</small>
+          </article>
+          <article class="stat-card">
+            <p>Accès révoqués</p>
+            <h3>{{ stats().revoked }}</h3>
+            <small>Ne peuvent plus se connecter</small>
+          </article>
+        </div>
+
+        <section class="content-card">
+          <div class="section-heading">
+            <div>
+              <h2>Participants</h2>
+            </div>
+          </div>
+
+          <div class="table-toolbar">
+            <div class="search-box">
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <input
+                #q
+                type="search"
+                aria-label="Rechercher un participant"
+                placeholder="Rechercher un participant..."
+                (input)="find(q.value)"
+              />
+            </div>
+          </div>
+
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Participant</th>
+                  <th>Téléphone</th>
+                  <th>Date d'inscription</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (p of participants(); track p.id) {
+                  <tr>
+                    <td>
+                      <span class="participant-name">{{ p.firstName }} {{ p.lastName }}</span>
+                    </td>
+                    <td>{{ p.phone }}</td>
+                    <td>{{ p.date }}</td>
+                    <td>
+                      <div class="action-buttons">
+                        <button
+                          type="button"
+                          class="action-btn detail-btn"
+                          (click)="selected.set(p)"
+                        >
+                          <i class="fa-solid fa-eye"></i> Détail
+                        </button>
+                        @if (p.status === 'approved') {
+                          <button type="button" class="action-btn revoke-btn" (click)="revoke(p)">
+                            <i class="fa-solid fa-ban"></i> Révoquer
+                          </button>
+                        } @else {
+                          <button type="button" class="action-btn restore-btn" (click)="restore(p)">
+                            <i class="fa-solid fa-rotate-left"></i> Rétablir
+                          </button>
+                        }
+                      </div>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+
+          @if (!participants().length) {
+            <div class="empty-state">
+              <i class="fa-solid fa-folder-open"></i>
+              <p>Aucun participant trouvé.</p>
+            </div>
+          }
+
+          <app-pagination
+            label="Pagination des participants"
+            [page]="pagination().page"
+            [totalPages]="pagination().totalPages"
+            (pageChange)="goTo($event)"
+          />
+        </section>
+
+        @if (selected(); as participant) {
+          <app-participant-modal [participant]="participant" (closed)="selected.set(null)" />
+        }
+      }
+    </section>
+  </main>
+</div>
+
+@if (accountOpen()) {
+  <app-admin-account-modal (closed)="accountOpen.set(false)" />
+}

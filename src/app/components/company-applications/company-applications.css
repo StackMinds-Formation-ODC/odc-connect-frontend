@@ -1,0 +1,75 @@
+.offer-title {
+  margin: 20px 0 8px;
+  overflow-wrap: anywhere;
+}
+
+.candidates {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.candidates li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r-md);
+}
+
+.who {
+  display: flex;
+  flex: 1 1 200px;
+  flex-direction: column;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.badge[data-status='VIEWED'] {
+  background: var(--sand);
+  color: var(--ink);
+}
+
+.badge[data-status='SHORTLISTED'] {
+  background: var(--info-bg);
+  color: var(--info);
+}
+
+.badge[data-status='APPROVED'] {
+  background: var(--success-bg);
+  color: var(--success);
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.filter {
+  min-height: 40px;
+  padding: 0 18px;
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.filter[aria-pressed='true'] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: #fff;
+}
+
+.meeting {
+  color: var(--info);
+  font-size: 14px;
+  font-weight: 600;
+}

@@ -1,0 +1,5 @@
+.offer-applied {
+  color: var(--success);
+  font-size: 14px;
+  font-weight: 700;
+}

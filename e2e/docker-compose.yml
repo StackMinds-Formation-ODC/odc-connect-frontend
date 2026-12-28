@@ -1,0 +1,42 @@
+# Environnement jetable des tests e2e : base en mémoire vive et backend à part (port 18090).
+# Les données de développement (projet odc-connect-backend) ne sont jamais touchées.
+name: odc-connect-e2e
+
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: odc
+      POSTGRES_USER: odc
+      POSTGRES_PASSWORD: e2e-only
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U odc -d odc']
+      interval: 2s
+      retries: 30
+
+  app:
+    build:
+      context: ../../odc-connect-backend
+      dockerfile: Dockerfile.dev
+    ports:
+      - '127.0.0.1:18090:8080'
+    environment:
+      SPRING_PROFILES_ACTIVE: dev
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/odc
+      SPRING_DATASOURCE_USERNAME: odc
+      SPRING_DATASOURCE_PASSWORD: e2e-only
+      ODC_CORS_ALLOWED_ORIGINS: http://localhost:14200
+      ODC_ADMIN_EMAIL: admin.e2e@example.invalid
+      ODC_ADMIN_PASSWORD: admin-e2e-123
+      ODC_ADMIN_PHONE: '+22699999999'
+    volumes:
+      - ../../odc-connect-backend/src:/app/src:ro
+      - m2:/root/.m2
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  m2:

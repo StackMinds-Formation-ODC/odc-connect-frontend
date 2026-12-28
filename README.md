@@ -1,6 +1,7 @@
 # ODC Connect (frontend Angular 22)
 
-Portage de la maquette HTML/CSS. Aucune API : les données sont simulées dans le navigateur.
+Portage de la maquette HTML/CSS. Les données passent par l'API Spring Boot
+(`odc-connect-backend`, port 8080).
 
 ## Lancer
 
@@ -18,27 +19,31 @@ En production, le serveur web doit renvoyer `index.html` pour les routes inconnu
 
 | Route | Écran |
 |---|---|
+| `/` | Accueil (présentation, inscription, contacts) |
 | `/connexion` | Connexion |
 | `/inscription`, `/verification` | Inscription et code OTP |
 | `/mot-de-passe-oublie`, `/mot-de-passe-oublie/verification`, `/nouveau-mot-de-passe` | Récupération |
-| `/participant` | Espace participant (compte validé et connecté) |
-| `/admin` | Administration (**non protégée**, comme dans la maquette) |
+| `/participant` | Espace participant (compte connecté, non révoqué) |
+| `/admin` | Administration (compte administrateur de l'API) |
 
-## Parcours de démonstration
+## Comptes participants
 
-1. Créer un compte, saisir le code affiché à l'écran.
-2. Ouvrir `/admin` et valider le compte.
-3. Se connecter.
+Un compte est actif dès l'inscription : ODC ne le valide pas. L'administration peut consulter son
+détail, révoquer son accès et le rétablir.
 
 ## Organisation
 
-    src/app/core/          modèles, services, guards
-    src/app/auth/          6 écrans d'authentification
-    src/app/participant/   espace participant
-    src/app/admin/         tableau de bord administrateur
+    src/app/components/     un dossier par composant : .ts, .html, .spec.ts, .css
+    src/app/models/         interfaces (*.model.ts)
+    src/app/data/           données de démonstration (*.mock.ts)
+    src/app/services/       accès aux données et règles métier
+    src/app/guards/         protection des routes
+    src/app/interceptors/   ajout du jeton aux appels de l'API
+    src/app/utils/          fonctions sans état
 
-Pour brancher l'API Spring Boot, remplacer le contenu des services de `core/`
-(`auth`, `otp`, `offers`, `participants`, `account-store`). Ils sont aujourd'hui
-synchrones : les composants devront être adaptés aux réponses asynchrones.
+Les styles d'un écran sont dans le `.css` de son composant principal (`auth-layout`,
+`participant-dashboard`, `admin-dashboard`) ; ses sous-composants n'en ont pas.
+
+Nouveau composant : `npx ng generate component components/nom-du-composant`.
 
 La photo du panneau de gauche est à déposer dans `public/images/auth-photo.jpg`.

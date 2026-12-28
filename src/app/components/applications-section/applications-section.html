@@ -1,0 +1,65 @@
+<section class="content-card">
+  <div class="section-heading">
+    <div>
+      <h2>Mes candidatures</h2>
+      <p>Suivez vos demandes de candidature.</p>
+    </div>
+  </div>
+
+  @if (list.failed()) {
+    <div class="empty-state">
+      <i class="fas fa-triangle-exclamation"></i>
+      <h3>Impossible de charger vos candidatures</h3>
+      <p>Réessayez plus tard.</p>
+    </div>
+  } @else {
+    <ul class="applications">
+      @for (application of applications(); track application.id) {
+        <li>
+          <div>
+            <h3>{{ application.offerTitle }}</h3>
+            <p>{{ application.companyName }} · {{ typeLabels[application.offerType] }}</p>
+            <p>Envoyée le {{ application.date }}</p>
+            @if (application.meeting) {
+              <p class="meeting">
+                <i class="fa-regular fa-calendar-check" aria-hidden="true"></i> Entretien le
+                {{ application.meeting }}
+              </p>
+            }
+          </div>
+          <div class="side">
+            <span class="status" [attr.data-status]="application.status">{{
+              statusLabels[application.status]
+            }}</span>
+            <button
+              type="button"
+              class="details"
+              [attr.aria-label]="'Voir les détails : ' + application.offerTitle"
+              (click)="selected.set(application)"
+            >
+              Voir les détails <i class="fas fa-arrow-right" aria-hidden="true"></i>
+            </button>
+          </div>
+        </li>
+      }
+    </ul>
+    <app-pagination
+      label="Pagination de mes candidatures"
+      [page]="list.page()"
+      [totalPages]="list.totalPages()"
+      (pageChange)="list.goTo($event)"
+    />
+    @if (list.loaded() && !applications().length) {
+      <div class="empty-state">
+        <i class="fas fa-file-alt"></i>
+        <h3>Aucune candidature</h3>
+        <p>Vos candidatures apparaîtront ici.</p>
+        <p><a routerLink="/participant/offres">Voir les offres disponibles</a></p>
+      </div>
+    }
+  }
+
+  @if (selected(); as application) {
+    <app-my-application-modal [application]="application" (closed)="selected.set(null)" />
+  }
+</section>

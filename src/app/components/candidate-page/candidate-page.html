@@ -1,0 +1,235 @@
+<div class="company-space candidate-page">
+  <app-company-topbar />
+
+  <main>
+    <a class="back" routerLink="/entreprise">
+      <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Retour à mon espace
+    </a>
+
+    @if (profile(); as candidate) {
+      <header class="box summary">
+        <div class="avatar">
+          @if (photo()) {
+            <img [appApiImage]="photo()" alt="Photo du candidat" />
+          } @else {
+            <span aria-hidden="true">{{ initials() }}</span>
+          }
+        </div>
+        <div class="identity">
+          <h1>{{ candidate.application.firstName }} {{ candidate.application.lastName }}</h1>
+          @if (candidate.application.job) {
+            <p>{{ candidate.application.job }}</p>
+          }
+          <p class="muted">
+            Candidature à « {{ candidate.application.offerTitle }} », reçue le {{ appliedOn() }}
+          </p>
+          <span class="badge" [attr.data-status]="candidate.application.status">{{
+            statusLabels[candidate.application.status]
+          }}</span>
+        </div>
+        <div class="decision">
+          <div class="actions">
+            @if (candidate.application.status !== 'SHORTLISTED') {
+              <button type="button" class="btn-light" (click)="decide('SHORTLISTED')">
+                Présélectionner
+              </button>
+            }
+            @if (candidate.application.status !== 'REJECTED') {
+              <button type="button" class="btn-light danger" (click)="decide('REJECTED')">
+                Refuser
+              </button>
+            }
+            @if (candidate.application.status !== 'APPROVED') {
+              <button type="button" class="btn-primary" (click)="decide('APPROVED')">
+                Accepter
+              </button>
+            }
+          </div>
+          <p class="muted">
+            Le candidat voit la décision et la convocation dans « Mes candidatures ». Il ne reçoit
+            ni e-mail ni SMS.
+          </p>
+        </div>
+      </header>
+
+      @if (candidate.application.status !== 'REJECTED') {
+        <section class="box interview" aria-labelledby="interviewTitle">
+          <h2 id="interviewTitle">
+            <i class="fa-regular fa-calendar-check" aria-hidden="true"></i>Entretien
+          </h2>
+
+          @if (editing()) {
+            <form [formGroup]="form" (ngSubmit)="sendInterview()">
+              <div class="fields">
+                <label>
+                  Date et heure *
+                  <input type="datetime-local" formControlName="at" [min]="now" />
+                </label>
+                <label>
+                  Lieu ou lien de visioconférence *
+                  <input type="text" formControlName="location" maxlength="255" />
+                </label>
+                <label class="wide">
+                  Message au candidat
+                  <textarea formControlName="message" maxlength="2000"></textarea>
+                </label>
+              </div>
+              <div class="actions">
+                <button type="submit" class="btn-primary" [disabled]="saving()">
+                  Envoyer la convocation
+                </button>
+                <button type="button" class="btn-light" (click)="editing.set(false)">
+                  Annuler
+                </button>
+              </div>
+            </form>
+          } @else if (meeting(); as meeting) {
+            <p class="when">
+              <strong>Le {{ meeting.date }}</strong> · {{ meeting.location }}
+            </p>
+            @if (meeting.message) {
+              <p class="multiline">{{ meeting.message }}</p>
+            }
+            <div class="actions">
+              <button type="button" class="btn-light" (click)="editInterview()">Modifier</button>
+              <button type="button" class="btn-light danger" (click)="cancelInterview()">
+                Annuler l'entretien
+              </button>
+            </div>
+          } @else {
+            <p class="muted">
+              Fixez une date et un lieu. La convocation présélectionne le candidat.
+            </p>
+            <div class="actions">
+              <button type="button" class="btn-light" (click)="editInterview()">
+                Convoquer à un entretien
+              </button>
+            </div>
+          }
+        </section>
+      }
+
+      <div class="columns">
+        <div class="details">
+          @if (candidate.coverLetter) {
+            <section class="box">
+              <h3>Lettre de motivation</h3>
+              <p class="multiline">{{ candidate.coverLetter }}</p>
+            </section>
+          }
+
+          <section class="box">
+            <h3>Contact</h3>
+            <ul>
+              <li>
+                <a [href]="'mailto:' + candidate.contacts.email">{{ candidate.contacts.email }}</a>
+              </li>
+              <li>Téléphone : {{ candidate.contacts.phone }}</li>
+              @if (candidate.contacts.whatsappPhone) {
+                <li>WhatsApp : {{ candidate.contacts.whatsappPhone }}</li>
+              }
+              @if (candidate.contacts.city) {
+                <li>Ville : {{ candidate.contacts.city }}</li>
+              }
+              @if (candidate.contacts.githubUrl) {
+                <li>
+                  <a [href]="candidate.contacts.githubUrl" target="_blank" rel="noopener noreferrer"
+                    >GitHub</a
+                  >
+                </li>
+              }
+              @if (candidate.contacts.linkedinUrl) {
+                <li>
+                  <a
+                    [href]="candidate.contacts.linkedinUrl"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    >LinkedIn</a
+                  >
+                </li>
+              }
+            </ul>
+          </section>
+
+          @if (candidate.bio) {
+            <section class="box">
+              <h3>Présentation</h3>
+              <p class="multiline">{{ candidate.bio }}</p>
+            </section>
+          }
+
+          @for (section of sections(); track section.title) {
+            <section class="box">
+              <h3>{{ section.title }}</h3>
+              <ul>
+                @for (item of section.items; track $index) {
+                  <li>
+                    <strong>{{ item.title }}</strong>
+                    @if (item.badge) {
+                      <span class="tag">{{ item.badge }}</span>
+                    }
+                    @if (item.subtitle) {
+                      <span>{{ item.subtitle }}</span>
+                    }
+                    @if (item.period) {
+                      <span>{{ item.period }}</span>
+                    }
+                    @if (item.text) {
+                      <p class="multiline">{{ item.text }}</p>
+                    }
+                    @if (item.link) {
+                      <a [href]="item.link" target="_blank" rel="noopener noreferrer">{{
+                        item.link
+                      }}</a>
+                    }
+                  </li>
+                }
+              </ul>
+            </section>
+          }
+
+          @if (interests()) {
+            <section class="box">
+              <h3>Centres d'intérêt</h3>
+              <p>{{ interests() }}</p>
+            </section>
+          }
+        </div>
+
+        <section class="box cv" aria-labelledby="cvTitle">
+          <div class="section-head">
+            <h2 id="cvTitle">Curriculum vitae</h2>
+            @if (cv(); as file) {
+              <div class="actions">
+                <a class="btn-light" [href]="file.url" target="_blank" rel="noopener">
+                  <i class="fa-solid fa-up-right-from-square" aria-hidden="true"></i> Plein écran
+                </a>
+                <a class="btn-light" [href]="file.url" [download]="cvName()">
+                  <i class="fa-solid fa-download" aria-hidden="true"></i> Télécharger
+                </a>
+              </div>
+            }
+          </div>
+
+          @if (!candidate.hasCv) {
+            <p class="muted">Aucun CV joint.</p>
+          } @else if (cvFailed()) {
+            <p class="muted" role="alert">Impossible de charger ce CV.</p>
+          } @else if (!cv()) {
+            <p class="muted">Chargement du CV…</p>
+          } @else if (canShowPdf) {
+            <iframe [src]="cv()!.frame" title="CV du candidat"></iframe>
+          } @else {
+            <p class="muted">
+              Ce navigateur n'affiche pas les PDF dans la page : utilisez « Télécharger ».
+            </p>
+          }
+        </section>
+      </div>
+    } @else if (missing()) {
+      <p class="box muted">Cette candidature n'est pas disponible.</p>
+    } @else {
+      <p class="muted">Chargement…</p>
+    }
+  </main>
+</div>

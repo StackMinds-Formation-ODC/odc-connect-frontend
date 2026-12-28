@@ -1,0 +1,23 @@
+h3 {
+  margin-top: 24px;
+  font-size: 17px;
+}
+
+dl {
+  margin-top: 12px;
+}
+
+.poster {
+  display: block;
+  width: 100%;
+  max-height: 320px;
+  margin-top: 12px;
+  object-fit: contain;
+  border-radius: var(--r-md);
+  background: var(--sand);
+}
+
+.notice {
+  margin-top: 12px;
+  color: var(--muted);
+}

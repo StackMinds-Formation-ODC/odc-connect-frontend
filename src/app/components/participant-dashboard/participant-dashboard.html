@@ -1,0 +1,88 @@
+<div class="participant-layout">
+  <aside class="sidebar" [class.active]="menuOpen()">
+    <div class="sidebar-logo odc-logo">
+      <img src="images/logo/horizontal.png" alt="ODC Connect" width="679" height="96" />
+    </div>
+
+    <div class="sidebar-user">
+      <div class="user-avatar">
+        @if (account()?.profilePhoto; as photo) {
+          <img [src]="photo" alt="Photo de profil" />
+        } @else {
+          {{ initials() }}
+        }
+      </div>
+      <div>
+        <h3>{{ account()?.firstName }} {{ account()?.lastName }}</h3>
+        <p>Participant</p>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a
+        routerLink="/participant"
+        routerLinkActive="active"
+        ariaCurrentWhenActive="page"
+        [routerLinkActiveOptions]="{ exact: true }"
+        class="nav-link"
+        (click)="menuOpen.set(false)"
+        ><i class="fas fa-th-large"></i> Tableau de bord</a
+      >
+      <a
+        routerLink="/participant/offres"
+        routerLinkActive="active"
+        ariaCurrentWhenActive="page"
+        class="nav-link"
+        (click)="menuOpen.set(false)"
+        ><i class="fas fa-briefcase"></i> Offres disponibles</a
+      >
+      <a
+        routerLink="/participant/candidatures"
+        routerLinkActive="active"
+        ariaCurrentWhenActive="page"
+        class="nav-link"
+        (click)="menuOpen.set(false)"
+        ><i class="fas fa-file-alt"></i> Mes candidatures</a
+      >
+    </nav>
+
+    <button type="button" class="logout-button" (click)="logout()">
+      <i class="fas fa-sign-out-alt"></i> Déconnexion
+    </button>
+  </aside>
+
+  <main class="main-content">
+    <header class="topbar">
+      <button
+        type="button"
+        class="menu-toggle"
+        aria-label="Ouvrir le menu"
+        (click)="menuOpen.set(!menuOpen())"
+      >
+        <i class="fas fa-bars"></i>
+      </button>
+      <img
+        class="topbar-logo"
+        src="images/logo/icon.png"
+        alt="ODC Connect"
+        width="192"
+        height="192"
+      />
+      <div>
+        <h2>Mon espace participant</h2>
+        <p>Bienvenue sur ODC Connect</p>
+      </div>
+      <div class="topbar-avatar">
+        @if (account()?.profilePhoto; as photo) {
+          <img [src]="photo" alt="Photo de profil" />
+        } @else {
+          {{ initials() }}
+        }
+      </div>
+    </header>
+
+    <section class="dashboard-content">
+      <router-outlet />
+    </section>
+  </main>
+</div>

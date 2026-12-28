@@ -1,0 +1,105 @@
+/* ---------- Profil : sections ---------- */
+
+app-profile-section {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.profile-bio,
+.profile-cv {
+  margin-bottom: 24px;
+}
+
+.profile-bio span {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.profile-cv {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.file-button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--r-md);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.profile-cv .file-button {
+  margin-top: 0;
+}
+
+.file-button:hover,
+.file-button:focus-within {
+  border-color: var(--ink);
+}
+
+/* Invisible mais toujours atteignable au clavier */
+.file-button input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+#profileForm textarea {
+  width: 100%;
+}
+
+/* Centres d'intérêt : des cases en ligne, à la place des champs pleine largeur */
+.interests {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  border: 0;
+  padding: 0;
+}
+
+.interests legend {
+  margin-bottom: 8px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.interests.form-group label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 14px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--r-md);
+  font-weight: 400;
+  cursor: pointer;
+}
+
+.interests.form-group label:has(input:checked) {
+  border-color: var(--orange);
+  font-weight: 600;
+}
+
+.interests.form-group label:has(input:disabled) {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.interests.form-group input {
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  accent-color: var(--orange);
+}

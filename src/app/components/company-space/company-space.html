@@ -1,0 +1,41 @@
+<div class="company-space">
+  <app-company-topbar />
+
+  <main>
+    <section class="hero">
+      <div class="hero-logo">
+        @if (logo()) {
+          <img [appApiImage]="logo()" alt="Logo de l'entreprise" />
+        } @else {
+          <span aria-hidden="true">{{ initials() }}</span>
+        }
+      </div>
+      <div class="hero-text">
+        <p class="eyebrow">Entreprise partenaire</p>
+        <h1>{{ company()?.companyName ?? 'Espace entreprise' }}</h1>
+        @if (company(); as c) {
+          <ul class="hero-contacts">
+            @if (c.sector) {
+              <li><i class="fa-solid fa-layer-group" aria-hidden="true"></i> {{ c.sector }}</li>
+            }
+            <li><i class="fa-solid fa-envelope" aria-hidden="true"></i> {{ c.email }}</li>
+            <li><i class="fa-solid fa-phone" aria-hidden="true"></i> {{ c.phone }}</li>
+            @if (c.website) {
+              <li>
+                <i class="fa-solid fa-globe" aria-hidden="true"></i>
+                <a [href]="c.website" target="_blank" rel="noopener noreferrer">{{ c.website }}</a>
+              </li>
+            }
+          </ul>
+        }
+      </div>
+    </section>
+
+    <div class="dashboard">
+      <app-company-offers>
+        <app-company-applications />
+      </app-company-offers>
+      <app-company-profile />
+    </div>
+  </main>
+</div>
