@@ -1,0 +1,172 @@
+<ul class="stats">
+  @for (stat of stats(); track stat.label) {
+    <li class="stat" [attr.data-tone]="stat.tone">
+      <span class="stat-icon"><i class="fa-solid" [class]="stat.icon" aria-hidden="true"></i></span>
+      <strong>{{ stat.value }}</strong>
+      <span class="muted">{{ stat.label }}</span>
+    </li>
+  }
+</ul>
+
+<section class="offers-column">
+  <div class="section-head">
+    <div>
+      <h2>Mes offres</h2>
+      <p class="muted">Chaque offre est publiée après validation par un administrateur.</p>
+    </div>
+    @if (!editing()) {
+      <button type="button" class="btn-primary" (click)="open('new')">
+        <i class="fa-solid fa-plus" aria-hidden="true"></i> Déposer une offre
+      </button>
+    }
+  </div>
+
+  @if (editing(); as current) {
+    <section #formPanel class="box offer-form">
+      <h3>{{ current === 'new' ? 'Nouvelle offre' : "Modifier l'offre" }}</h3>
+      @if (current !== 'new' && current.status === 'PUBLISHED') {
+        <p class="muted">Cette offre est publiée : la modifier la renvoie en validation.</p>
+      }
+
+      <form [formGroup]="form" (ngSubmit)="submit()">
+        <div class="fields">
+          <label class="wide">
+            Titre *
+            <input type="text" formControlName="title" maxlength="200" />
+          </label>
+          <label>
+            Type *
+            <select formControlName="type">
+              @for (type of types(); track type) {
+                <option [value]="type">{{ typeLabels[type] }}</option>
+              }
+            </select>
+          </label>
+          <label>
+            Mode de présence *
+            <select formControlName="presenceType">
+              @for (presence of presences; track presence) {
+                <option [value]="presence">{{ presenceLabels[presence] }}</option>
+              }
+            </select>
+          </label>
+          <label>
+            Ville *
+            <input type="text" formControlName="city" maxlength="100" />
+          </label>
+          <label>
+            Date limite *
+            <input type="date" formControlName="deadline" [min]="today" />
+          </label>
+          <fieldset class="wide skill-picker">
+            <legend>
+              Compétences demandées * ({{ form.controls.skills.value.length }} sur
+              {{ maxSkills }} au maximum)
+            </legend>
+            <div class="skill-list">
+              @for (group of skillGroups(); track group.category) {
+                <p class="skill-category">{{ group.category }}</p>
+                <div class="skill-options">
+                  @for (skill of group.skills; track skill) {
+                    <label class="skill-option">
+                      <input
+                        type="checkbox"
+                        [checked]="isChosen(skill)"
+                        [disabled]="isLocked(skill)"
+                        (change)="toggleSkill(skill)"
+                      />
+                      {{ skill }}
+                    </label>
+                  }
+                </div>
+              } @empty {
+                <p class="muted">Aucune compétence disponible.</p>
+              }
+            </div>
+          </fieldset>
+          <label class="wide">
+            Description *
+            <textarea formControlName="description" maxlength="5000"></textarea>
+          </label>
+          <label class="wide">
+            Affiche (JPG, PNG ou WEBP, 5 Mo maximum)
+            <input
+              #file
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              (change)="selectPoster(file)"
+            />
+          </label>
+        </div>
+        <div class="actions">
+          <button type="submit" class="btn-primary" [disabled]="saving()">
+            Envoyer pour validation
+          </button>
+          <button type="button" class="btn-light" (click)="editing.set(null)">Annuler</button>
+        </div>
+      </form>
+    </section>
+  }
+
+  @for (offer of offers(); track offer.id) {
+    <article class="box offer">
+      <img
+        class="poster"
+        [appApiImage]="posterOf(offer)"
+        [fallback]="defaultPoster"
+        alt="Affiche"
+      />
+      <div class="offer-body">
+        <div class="tags">
+          <span class="type-tag">{{ typeLabels[offer.type] }}</span>
+          <span class="badge" [attr.data-status]="statusOf(offer)">{{
+            statusLabels[statusOf(offer)]
+          }}</span>
+        </div>
+        <h3>{{ offer.title }}</h3>
+        <ul class="meta">
+          <li><i class="fa-solid fa-location-dot" aria-hidden="true"></i> {{ offer.city }}</li>
+          <li>
+            <i class="fa-solid fa-laptop-house" aria-hidden="true"></i>
+            {{ presenceLabels[offer.presenceType] }}
+          </li>
+          <li>
+            <i class="fa-regular fa-calendar" aria-hidden="true"></i> Jusqu'au
+            {{ date(offer.deadline) }}
+          </li>
+        </ul>
+        <ul class="chips">
+          @for (skill of offer.skills; track skill) {
+            <li>{{ skill }}</li>
+          }
+        </ul>
+        @if (offer.status === 'REJECTED') {
+          <p class="refusal" role="alert">
+            <strong>Motif du refus :</strong> {{ offer.moderationComment }}
+          </p>
+        }
+        <div class="actions">
+          <button type="button" class="btn-light" (click)="open(offer)">
+            <i class="fa-solid fa-pen" aria-hidden="true"></i> Modifier
+          </button>
+          <button type="button" class="btn-light danger" (click)="remove(offer)">
+            <i class="fa-solid fa-trash" aria-hidden="true"></i> Supprimer
+          </button>
+        </div>
+      </div>
+    </article>
+  } @empty {
+    @if (loaded() && !editing()) {
+      <div class="box empty">
+        <span class="empty-icon"><i class="fa-solid fa-bullhorn" aria-hidden="true"></i></span>
+        <h3>Publiez votre première offre</h3>
+        <p class="muted">Vous n'avez pas encore déposé d'offre.</p>
+        <ol class="steps">
+          <li><strong>1. Déposez</strong> votre offre et ses compétences.</li>
+          <li><strong>2. L'administrateur</strong> la vérifie et la valide.</li>
+          <li><strong>3. Les participants</strong> la consultent.</li>
+        </ol>
+      </div>
+    }
+  }
+</section>

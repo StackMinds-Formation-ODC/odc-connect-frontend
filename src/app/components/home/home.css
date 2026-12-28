@@ -32,10 +32,6 @@
   min-height: 72px;
 }
 
-.home-brand {
-  gap: 10px;
-}
-
 .home-brand:hover {
   text-decoration: none;
 }
@@ -212,6 +208,12 @@
   color: var(--orange);
 }
 
+.home-footer-logo {
+  width: min(220px, 60%);
+  height: auto;
+  margin: 40px auto 0;
+}
+
 .home-copyright {
   margin-top: 32px;
   padding-top: 20px;
@@ -221,8 +223,7 @@
 }
 
 @media (max-width: 640px) {
-  .home-anchor,
-  .home-brand .brand-name {
+  .home-anchor {
     display: none;
   }
 

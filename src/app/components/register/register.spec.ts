@@ -4,6 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { API_URL } from '../../services/api';
 import { Register } from './register';
+import { DialogService } from '../../services/dialog.service';
 
 describe('Register', () => {
   beforeEach(() => {
@@ -29,7 +30,9 @@ describe('Register', () => {
     const { element, http } = await setup('12ab');
 
     http.expectNone(`${API_URL}/registrations/otp`);
-    expect(element.textContent).toContain('numéro de téléphone valide');
+    expect(TestBed.inject(DialogService).current()?.message).toContain(
+      'numéro de téléphone valide',
+    );
   });
 
   it('bloque un numéro absent du vivier', async () => {
@@ -44,7 +47,7 @@ describe('Register', () => {
       );
     await fixture.whenStable();
 
-    expect(element.textContent).toContain('vivier');
+    expect(TestBed.inject(DialogService).current()?.message).toContain('vivier');
     expect(navigate).not.toHaveBeenCalled();
     expect(sessionStorage.getItem('odcRegistration')).toBeNull();
   });

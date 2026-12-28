@@ -34,15 +34,6 @@
     <strong>{{ countdown() }}</strong>
   </p>
 
-  <p
-    class="otp-message"
-    role="alert"
-    aria-live="polite"
-    [style.color]="feedback().success ? '#24945b' : null"
-  >
-    {{ feedback().text || (expired() ? 'Votre code a expiré. Demandez un nouveau code.' : '') }}
-  </p>
-
   <button type="submit" class="submit-button">Vérifier le code</button>
 </form>
 

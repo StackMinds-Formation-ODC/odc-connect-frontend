@@ -1,15 +1,28 @@
 <section class="content-card profile-list">
-  <div class="section-heading">
-    <h2>{{ config().title }}</h2>
-    @if (!form()) {
-      <button type="button" class="edit-profile-button add-item" (click)="open()">
-        <i class="fas fa-plus"></i> {{ config().addLabel }}
+  <header class="list-header">
+    <span class="list-icon" aria-hidden="true"><i class="fas" [class]="config().icon"></i></span>
+    <div class="list-heading">
+      <h2>
+        {{ config().title }}
+        @if (items().length) {
+          <span class="count">{{ items().length }}</span>
+        }
+      </h2>
+      <p>{{ config().hint }}</p>
+    </div>
+    @if (!form() && items().length) {
+      <button type="button" class="add-button add-item" (click)="open()">
+        <i class="fas fa-plus" aria-hidden="true"></i> {{ config().addLabel }}
       </button>
     }
-  </div>
+  </header>
 
   @if (form(); as group) {
     <form class="item-form" [formGroup]="group" (ngSubmit)="save()">
+      <h3 class="form-title">
+        <i class="fas" [class]="editedTitle() ? 'fa-pen' : 'fa-circle-plus'"></i>
+        {{ editedTitle() ? 'Modifier : ' + editedTitle() : config().addLabel }}
+      </h3>
       <div class="profile-form-grid">
         @for (field of config().fields; track field.name) {
           <div class="form-group" [class.full-width]="field.type === 'textarea'">
@@ -53,42 +66,76 @@
         }
       </div>
 
-      <p class="form-error" role="alert">{{ message() }}</p>
-
       <div class="profile-form-actions">
         <button type="submit" class="save-profile-button" [disabled]="sending()">
-          Enregistrer
+          <i class="fas fa-check"></i> Enregistrer
         </button>
         <button type="button" class="cancel-profile-button" (click)="close()">Annuler</button>
       </div>
     </form>
   }
 
-  @for (item of items(); track item.id) {
-    @let view = config().view(item);
-    <article class="profile-item">
-      <div>
-        <h3>{{ view.title }}</h3>
-        @if (view.details) {
-          <p class="item-details">{{ view.details }}</p>
-        }
-        @if (view.text) {
-          <p>{{ view.text }}</p>
-        }
-        @if (view.link) {
-          <a [href]="view.link" target="_blank" rel="noopener">{{ view.link }}</a>
-        }
-      </div>
-      <div class="item-actions">
-        <button type="button" [attr.aria-label]="'Modifier ' + view.title" (click)="open(item)">
-          <i class="fas fa-pen"></i>
-        </button>
-        <button type="button" [attr.aria-label]="'Retirer ' + view.title" (click)="remove(item)">
-          <i class="fas fa-trash"></i>
-        </button>
-      </div>
-    </article>
-  } @empty {
-    <p class="item-details">{{ config().empty }}</p>
+  @if (items().length) {
+    <div class="items" [class]="config().layout">
+      @for (item of items(); track item.id) {
+        @let view = config().view(item);
+        <article class="profile-item">
+          <div class="item-top">
+            <div class="item-body">
+              @if (view.period) {
+                <span class="period">
+                  <i class="far fa-calendar" aria-hidden="true"></i> {{ view.period }}
+                </span>
+              }
+              <h3>{{ view.title }}</h3>
+              @if (view.subtitle) {
+                <p class="subtitle">{{ view.subtitle }}</p>
+              }
+            </div>
+            <div class="item-actions">
+              <button
+                type="button"
+                [attr.aria-label]="'Modifier ' + view.title"
+                (click)="open(item)"
+              >
+                <i class="fas fa-pen"></i>
+              </button>
+              <button
+                type="button"
+                class="danger"
+                [attr.aria-label]="'Retirer ' + view.title"
+                (click)="remove(item)"
+              >
+                <i class="fas fa-trash"></i>
+              </button>
+            </div>
+          </div>
+          @if (view.text) {
+            <p class="description">{{ view.text }}</p>
+          }
+          @if (view.meter) {
+            <div class="meter" aria-hidden="true">
+              @for (filled of segments(view.meter); track $index) {
+                <span [class.filled]="filled"></span>
+              }
+            </div>
+          }
+          @if (view.badge) {
+            <span class="badge">{{ view.badge }}</span>
+          }
+          @if (view.link) {
+            <a class="item-link" [href]="view.link" target="_blank" rel="noopener">
+              <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i> {{ view.link }}
+            </a>
+          }
+        </article>
+      }
+    </div>
+  } @else if (!form()) {
+    <button type="button" class="list-empty add-item" (click)="open()">
+      <span class="empty-plus" aria-hidden="true"><i class="fas fa-plus"></i></span>
+      <strong>{{ config().addLabel }}</strong>
+      <span>{{ config().empty }}</span>
+    </button>
   }
 </section>

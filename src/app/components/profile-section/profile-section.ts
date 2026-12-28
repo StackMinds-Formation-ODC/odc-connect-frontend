@@ -1,12 +1,13 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, ViewEncapsulation, computed, inject, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
+import { INTERESTS, MAX_INTERESTS } from '../../data/interests';
 import { PROFILE_LISTS } from '../../data/profile-lists';
 import { ParticipantProfileService } from '../../services/participant-profile.service';
-import { apiMessage } from '../../services/registration.service';
 import { compressPhoto } from '../../utils/compress-photo';
 import { completionMessage, profileCompletion } from '../../utils/profile-completion';
 import { ProfileList } from '../profile-list/profile-list';
+import { DialogService } from '../../services/dialog.service';
 
 const MAX_FILE_BYTES = 5 * 1024 * 1024;
 
@@ -15,17 +16,24 @@ const MAX_FILE_BYTES = 5 * 1024 * 1024;
   imports: [ReactiveFormsModule, ProfileList],
   templateUrl: './profile-section.html',
   styleUrl: './profile-section.css',
-  // Les styles couvrent aussi les listes (app-profile-list).
   encapsulation: ViewEncapsulation.None,
 })
 export class ProfileSection {
+  private readonly dialog = inject(DialogService);
   private readonly profiles = inject(ParticipantProfileService);
 
   protected readonly account = this.profiles.profile;
   protected readonly editable = this.profiles.editable;
   protected readonly lists = PROFILE_LISTS;
+  protected readonly interests = INTERESTS;
+  protected readonly maxInterests = MAX_INTERESTS;
+  protected readonly interestLabels = computed(() => {
+    const chosen = this.account()?.centerOfInterest ?? [];
+    return INTERESTS.filter((interest) => chosen.includes(interest.value))
+      .map((interest) => interest.label)
+      .join(', ');
+  });
   protected readonly editing = signal(false);
-  protected readonly message = signal('');
   protected readonly sending = signal(false);
   protected readonly completion = computed(() => {
     const account = this.account();
@@ -42,16 +50,35 @@ export class ProfileSection {
     city: '',
     githubUrl: '',
     linkedinUrl: '',
-    centerOfInterest: '',
+    centerOfInterest: [[] as string[]],
     bio: '',
   });
+
+  protected isChosen(value: string): boolean {
+    return this.form.controls.centerOfInterest.value.includes(value);
+  }
+
+  /** Une case non cochée est bloquée une fois le maximum atteint. */
+  protected isLocked(value: string): boolean {
+    return (
+      !this.isChosen(value) && this.form.controls.centerOfInterest.value.length >= MAX_INTERESTS
+    );
+  }
+
+  protected toggleInterest(value: string): void {
+    const control = this.form.controls.centerOfInterest;
+    if (this.isChosen(value)) {
+      control.setValue(control.value.filter((chosen) => chosen !== value));
+    } else if (!this.isLocked(value)) {
+      control.setValue([...control.value, value]);
+    }
+  }
 
   protected edit(): void {
     const account = this.account();
     if (!account) return;
     this.form.reset();
     this.form.patchValue(account);
-    this.message.set('');
     this.editing.set(true);
   }
 
@@ -62,7 +89,7 @@ export class ProfileSection {
   protected save(): void {
     const values = this.form.getRawValue();
     if (!values.firstName.trim() || !values.lastName.trim() || !values.email.trim()) {
-      this.message.set('Le prénom, le nom et l’adresse e-mail sont obligatoires.');
+      this.dialog.warning('Le prénom, le nom et l’adresse e-mail sont obligatoires.');
       return;
     }
     this.sending.set(true);
@@ -73,7 +100,7 @@ export class ProfileSection {
       },
       error: (error: HttpErrorResponse) => {
         this.sending.set(false);
-        this.message.set(apiMessage(error));
+        this.dialog.apiError(error);
       },
     });
   }
@@ -83,14 +110,16 @@ export class ProfileSection {
     input.value = '';
     if (!file) return;
     if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
-      alert('Format non autorisé. Choisissez une image JPG, PNG ou WEBP.');
+      this.dialog.warning('Format non autorisé. Choisissez une image JPG, PNG ou WEBP.');
       return;
     }
     try {
       const reduced = await (await fetch(await compressPhoto(file))).blob();
-      this.profiles.upload('photo', reduced).subscribe({ error: (error) => this.fail(error) });
+      this.profiles
+        .upload('photo', reduced)
+        .subscribe({ error: (error) => this.dialog.apiError(error) });
     } catch (error) {
-      alert((error as Error).message);
+      this.dialog.danger((error as Error).message);
     }
   }
 
@@ -99,10 +128,10 @@ export class ProfileSection {
     input.value = '';
     if (!file) return;
     if (file.type !== 'application/pdf' || file.size > MAX_FILE_BYTES) {
-      alert('Le CV doit être un fichier PDF de 5 Mo au maximum.');
+      this.dialog.warning('Le CV doit être un fichier PDF de 5 Mo au maximum.');
       return;
     }
-    this.profiles.upload('cv', file).subscribe({ error: (error) => this.fail(error) });
+    this.profiles.upload('cv', file).subscribe({ error: (error) => this.dialog.apiError(error) });
   }
 
   protected downloadCv(): void {
@@ -115,16 +144,12 @@ export class ProfileSection {
         URL.revokeObjectURL(link.href);
       },
       // Le corps de l'erreur est un Blob : message fixe.
-      error: () => alert('Impossible de télécharger ce CV. Envoyez-le à nouveau.'),
+      error: () => this.dialog.danger('Impossible de télécharger ce CV. Envoyez-le à nouveau.'),
     });
   }
 
   /** Les compétences entrent dans le score calculé par le serveur. */
   protected refresh(): void {
-    this.profiles.refresh().subscribe({ error: (error) => this.fail(error) });
-  }
-
-  private fail(error: HttpErrorResponse): void {
-    if (error.status !== 401) alert(apiMessage(error));
+    this.profiles.refresh().subscribe({ error: (error) => this.dialog.apiError(error) });
   }
 }

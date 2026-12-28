@@ -1,0 +1,57 @@
+<div class="company-space">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <span class="odc-logo">
+        <picture>
+          <source
+            media="(max-width: 700px)"
+            srcset="images/logo/icon.png"
+            width="192"
+            height="192"
+          />
+          <img src="images/logo/horizontal.png" alt="ODC Connect" width="679" height="96" />
+        </picture>
+      </span>
+      <span class="space-tag">Espace entreprise</span>
+      <a class="logout" routerLink="/entreprise/connexion" (click)="logout()">
+        <i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i> Déconnexion
+      </a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-logo">
+        @if (logo()) {
+          <img [appApiImage]="logo()" alt="Logo de l'entreprise" />
+        } @else {
+          <span aria-hidden="true">{{ initials() }}</span>
+        }
+      </div>
+      <div class="hero-text">
+        <p class="eyebrow">Entreprise partenaire</p>
+        <h1>{{ company()?.companyName ?? 'Espace entreprise' }}</h1>
+        @if (company(); as c) {
+          <ul class="hero-contacts">
+            @if (c.sector) {
+              <li><i class="fa-solid fa-layer-group" aria-hidden="true"></i> {{ c.sector }}</li>
+            }
+            <li><i class="fa-solid fa-envelope" aria-hidden="true"></i> {{ c.email }}</li>
+            <li><i class="fa-solid fa-phone" aria-hidden="true"></i> {{ c.phone }}</li>
+            @if (c.website) {
+              <li>
+                <i class="fa-solid fa-globe" aria-hidden="true"></i>
+                <a [href]="c.website" target="_blank" rel="noopener noreferrer">{{ c.website }}</a>
+              </li>
+            }
+          </ul>
+        }
+      </div>
+    </section>
+
+    <div class="dashboard">
+      <app-company-offers />
+      <app-company-profile />
+    </div>
+  </main>
+</div>

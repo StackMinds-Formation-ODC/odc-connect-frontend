@@ -10,5 +10,10 @@ import { ProfileSection } from '../profile-section/profile-section';
 })
 export class ParticipantHome {
   protected readonly account = inject(ParticipantProfileService).profile;
-  protected readonly offers = inject(OffersService).offers;
+  private readonly service = inject(OffersService);
+  protected readonly offers = this.service.offers;
+
+  constructor() {
+    this.service.load();
+  }
 }

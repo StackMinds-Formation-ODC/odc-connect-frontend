@@ -4,6 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { PROFILE_LISTS } from '../../data/profile-lists';
 import { API_URL } from '../../services/api';
 import { ProfileList } from './profile-list';
+import { DialogService } from '../../services/dialog.service';
 
 const url = `${API_URL}/participants/me/experiences`;
 
@@ -64,14 +65,15 @@ describe('ProfileList', () => {
     await fixture.whenStable();
 
     http.expectNone({ method: 'POST', url });
-    expect(element.textContent).toContain('astérisque');
+    expect(TestBed.inject(DialogService).current()?.message).toContain('astérisque');
   });
 
   it('retire un élément après confirmation', async () => {
-    vi.spyOn(window, 'confirm').mockReturnValue(true);
-    const { element, http } = await setup([{ id: 7, type: 'JOB', title: 'Consultant' }]);
+    vi.spyOn(TestBed.inject(DialogService), 'confirm').mockResolvedValue(true);
+    const { fixture, element, http } = await setup([{ id: 7, type: 'JOB', title: 'Consultant' }]);
 
     element.querySelector<HTMLButtonElement>('[aria-label="Retirer Consultant"]')!.click();
+    await fixture.whenStable();
 
     http.expectOne({ method: 'DELETE', url: `${url}/7` });
   });

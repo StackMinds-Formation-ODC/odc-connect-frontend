@@ -17,14 +17,14 @@ export interface ProfileUpdate {
   email: string;
   job: string;
   city: string;
-  centerOfInterest: string;
+  centerOfInterest: string[];
   whatsappPhone: string;
   githubUrl: string;
   linkedinUrl: string;
   bio: string;
 }
 
-type ProfileDto = { [K in keyof ProfileUpdate]: string | null } & {
+type ProfileDto = { [K in keyof ProfileUpdate]: ProfileUpdate[K] | null } & {
   phone: string;
   odcRegistrationNumber: string | null;
   completionScore: number;
@@ -40,7 +40,7 @@ const toProfile = (dto: ProfileDto): Profile => ({
   bio: dto.bio ?? '',
   job: dto.job ?? '',
   city: dto.city ?? '',
-  centerOfInterest: dto.centerOfInterest ?? '',
+  centerOfInterest: dto.centerOfInterest ?? [],
   whatsappPhone: dto.whatsappPhone ?? '',
   githubUrl: dto.githubUrl ?? '',
   linkedinUrl: dto.linkedinUrl ?? '',

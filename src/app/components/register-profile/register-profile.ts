@@ -5,6 +5,7 @@ import { Router, RouterLink } from '@angular/router';
 import { AccountStore } from '../../services/account-store.service';
 import { AuthService } from '../../services/auth.service';
 import { RegistrationService, apiMessage } from '../../services/registration.service';
+import { DialogService } from '../../services/dialog.service';
 
 /** Étape 3 : les informations du participant, une fois son numéro vérifié. */
 @Component({
@@ -13,6 +14,7 @@ import { RegistrationService, apiMessage } from '../../services/registration.ser
   templateUrl: './register-profile.html',
 })
 export class RegisterProfile {
+  private readonly dialog = inject(DialogService);
   private readonly registration = inject(RegistrationService);
   private readonly auth = inject(AuthService);
   private readonly store = inject(AccountStore);
@@ -20,7 +22,6 @@ export class RegisterProfile {
 
   protected readonly phone = this.registration.current?.phone ?? '';
   protected readonly showPassword = signal(false);
-  protected readonly message = signal('');
   protected readonly sending = signal(false);
   protected readonly done = signal(false);
   protected readonly form = inject(NonNullableFormBuilder).group({
@@ -42,8 +43,10 @@ export class RegisterProfile {
       bio: raw.bio.trim(),
     };
     const problem = this.check(details, confirmation);
-    this.message.set(problem);
-    if (problem) return;
+    if (problem) {
+      this.dialog.warning(problem);
+      return;
+    }
 
     this.sending.set(true);
     this.registration.register(details).subscribe({
@@ -57,11 +60,11 @@ export class RegisterProfile {
         // 403 : la vérification du numéro n'est plus valable.
         if (error.status === 403) {
           this.registration.clear();
-          alert(apiMessage(error));
+          this.dialog.danger(apiMessage(error));
           void this.router.navigateByUrl('/inscription');
           return;
         }
-        this.message.set(apiMessage(error));
+        this.dialog.danger(apiMessage(error));
       },
     });
   }

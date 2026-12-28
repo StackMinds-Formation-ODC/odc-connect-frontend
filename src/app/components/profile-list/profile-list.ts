@@ -3,15 +3,17 @@ import { Component, OnInit, inject, input, output, signal } from '@angular/core'
 import { FormControl, FormRecord, ReactiveFormsModule } from '@angular/forms';
 import { ProfileField, ProfileItem, ProfileListConfig } from '../../data/profile-lists';
 import { API_URL } from '../../services/api';
-import { apiMessage } from '../../services/registration.service';
+import { DialogService } from '../../services/dialog.service';
 
 /** Une liste du profil (compétences, expériences…) : affichage, ajout, modification, retrait. */
 @Component({
   selector: 'app-profile-list',
   imports: [ReactiveFormsModule],
   templateUrl: './profile-list.html',
+  styleUrl: './profile-list.css',
 })
 export class ProfileList implements OnInit {
+  private readonly dialog = inject(DialogService);
   private readonly http = inject(HttpClient);
 
   readonly config = input.required<ProfileListConfig>();
@@ -20,9 +22,10 @@ export class ProfileList implements OnInit {
   protected readonly items = signal<ProfileItem[]>([]);
   /** Formulaire ouvert, `null` sinon. */
   protected readonly form = signal<FormRecord<FormControl<string>> | null>(null);
-  protected readonly message = signal('');
   protected readonly sending = signal(false);
   protected readonly suggestions = signal<string[]>([]);
+  /** Titre de l'élément modifié, vide pour un ajout. */
+  protected readonly editedTitle = signal('');
   private editedId: number | null = null;
 
   ngOnInit(): void {
@@ -31,13 +34,18 @@ export class ProfileList implements OnInit {
 
   protected open(item?: ProfileItem): void {
     this.editedId = item?.id ?? null;
-    this.message.set('');
+    this.editedTitle.set(item ? this.config().view(item).title : '');
     const controls = this.config().fields.map((field) => [
       field.name,
       new FormControl(this.toInput(field, item?.[field.name]), { nonNullable: true }),
     ]);
     this.form.set(new FormRecord<FormControl<string>>(Object.fromEntries(controls)));
     this.loadSuggestions();
+  }
+
+  /** Segments d'une jauge : vrai pour les segments remplis. */
+  protected segments(meter: { value: number; max: number }): boolean[] {
+    return Array.from({ length: meter.max }, (_, index) => index < meter.value);
   }
 
   protected close(): void {
@@ -49,7 +57,7 @@ export class ProfileList implements OnInit {
     const fields = this.config().fields;
     const missing = fields.some((field) => field.required && !String(values[field.name]).trim());
     if (missing) {
-      this.message.set('Veuillez remplir les champs marqués d’un astérisque.');
+      this.dialog.warning('Veuillez remplir les champs marqués d’un astérisque.');
       return;
     }
     const payload = Object.fromEntries(
@@ -68,16 +76,20 @@ export class ProfileList implements OnInit {
       },
       error: (error: HttpErrorResponse) => {
         this.sending.set(false);
-        this.message.set(apiMessage(error));
+        this.dialog.apiError(error);
       },
     });
   }
 
-  protected remove(item: ProfileItem): void {
-    if (!confirm(`Retirer « ${this.config().view(item).title} » de votre profil ?`)) return;
+  protected async remove(item: ProfileItem): Promise<void> {
+    const confirmed = await this.dialog.confirm(
+      `Retirer « ${this.config().view(item).title} » de votre profil ?`,
+      { action: 'Retirer', tone: 'danger' },
+    );
+    if (!confirmed) return;
     this.http.delete(`${this.url()}/${item.id}`).subscribe({
       next: () => this.refresh(),
-      error: (error: HttpErrorResponse) => alert(apiMessage(error)),
+      error: (error: HttpErrorResponse) => this.dialog.apiError(error),
     });
   }
 
@@ -93,7 +105,7 @@ export class ProfileList implements OnInit {
   private load(): void {
     this.http.get<ProfileItem[]>(this.url()).subscribe({
       next: (items) => this.items.set(items),
-      error: (error: HttpErrorResponse) => this.message.set(apiMessage(error)),
+      error: (error: HttpErrorResponse) => this.dialog.apiError(error),
     });
   }
 

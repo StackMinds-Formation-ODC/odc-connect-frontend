@@ -191,27 +191,18 @@ textarea:focus {
 
 /* Logo ODC Connect */
 
-.brand-mark {
-    width: 36px;
-    height: 36px;
-    border-radius: var(--r-sm);
-    background: var(--orange);
-    color: var(--ink);
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    font-family: var(--font-display);
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 0.02em;
-    flex-shrink: 0;
+/* En-têtes et barres latérales : logo en ligne, ou icône seule sur petit écran. */
+.odc-logo img {
+    width: auto;
+    height: 30px;
 }
 
-.brand-name {
-    font-family: var(--font-display);
-    font-size: 20px;
-    font-weight: 700;
-    color: var(--ink);
+/* Icône de la barre du haut, quand la barre latérale est repliée. */
+.topbar-logo {
+    display: none;
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
 }
 
 @media (prefers-reduced-motion: reduce) {

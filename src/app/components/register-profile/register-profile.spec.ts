@@ -4,6 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { API_URL } from '../../services/api';
 import { RegisterProfile } from './register-profile';
+import { DialogService } from '../../services/dialog.service';
 
 const valid: Record<string, string> = {
   firstName: 'Awa',
@@ -44,7 +45,7 @@ describe('RegisterProfile', () => {
     const { element, http } = await setup({ ...valid, confirmPassword: 'autrechose1' });
 
     http.expectNone(`${API_URL}/registrations`);
-    expect(element.textContent).toContain('ne correspondent pas');
+    expect(TestBed.inject(DialogService).current()?.message).toContain('ne correspondent pas');
   });
 
   it('crée le compte avec le numéro vérifié', async () => {

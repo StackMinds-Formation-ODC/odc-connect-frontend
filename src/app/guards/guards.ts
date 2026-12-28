@@ -16,6 +16,19 @@ export const participantGuard: CanActivateFn = () => {
 export const adminGuard: CanActivateFn = () =>
   inject(ApiSessionService).role === 'ADMIN' || redirect('/admin/connexion');
 
+export const companyGuard: CanActivateFn = () => {
+  const session = inject(ApiSessionService);
+  if (session.role !== 'RECRUITER') return redirect('/entreprise/connexion');
+  return !session.mustChangePassword || redirect('/entreprise/nouveau-mot-de-passe');
+};
+
+/** Réservé à la première connexion : ensuite, le mot de passe se change dans l'espace entreprise. */
+export const companyPasswordGuard: CanActivateFn = () => {
+  const session = inject(ApiSessionService);
+  if (session.role !== 'RECRUITER') return redirect('/entreprise/connexion');
+  return session.mustChangePassword || redirect('/entreprise');
+};
+
 export const profileGuard: CanActivateFn = () =>
   !!inject(RegistrationService).current?.verificationToken || redirect('/inscription');
 

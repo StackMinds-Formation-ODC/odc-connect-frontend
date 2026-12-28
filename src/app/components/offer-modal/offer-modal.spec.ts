@@ -9,4 +9,12 @@ describe('OfferModal', () => {
     fixture.detectChanges();
     expect(fixture.componentInstance).toBeTruthy();
   });
+
+  it('shows the default poster when the offer has none', () => {
+    const fixture = TestBed.createComponent(OfferModal);
+    fixture.componentRef.setInput('offer', { ...DEMO_OFFERS[0], poster: undefined });
+    fixture.detectChanges();
+    const image = (fixture.nativeElement as HTMLElement).querySelector('img');
+    expect(image?.getAttribute('src')).toBe('images/offers/default.svg');
+  });
 });

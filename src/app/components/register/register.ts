@@ -5,6 +5,7 @@ import { RouterLink } from '@angular/router';
 import { Registration, RegistrationService, apiMessage } from '../../services/registration.service';
 import { isPhone, normalizePhone } from '../../utils/phone';
 import { VerifyOtp } from '../verify-otp/verify-otp';
+import { DialogService } from '../../services/dialog.service';
 
 /** Page 1 sur 2 : le numéro, qui doit figurer dans le vivier ODC, puis le code reçu par SMS. */
 @Component({
@@ -13,19 +14,18 @@ import { VerifyOtp } from '../verify-otp/verify-otp';
   templateUrl: './register.html',
 })
 export class Register {
+  private readonly dialog = inject(DialogService);
   private readonly registration = inject(RegistrationService);
   protected readonly phone = new FormControl('', { nonNullable: true });
-  protected readonly message = signal('');
   protected readonly sending = signal(false);
   /** Vrai tant qu'un code attend d'être saisi (y compris après un rechargement de la page). */
   protected readonly codeSent = signal(!!this.pending());
 
   protected submit(): void {
     if (!isPhone(this.phone.value)) {
-      this.message.set('Veuillez saisir un numéro de téléphone valide.');
+      this.dialog.warning('Veuillez saisir un numéro de téléphone valide.');
       return;
     }
-    this.message.set('');
     const phone = normalizePhone(this.phone.value);
     // Un code encore valable pour ce numéro : inutile d'en redemander un (refusé avant 60 s).
     if (this.pending()?.phone === phone.replace(/^(\+|00)?226(?=\d{8}$)/, '')) {
@@ -39,7 +39,7 @@ export class Register {
         this.codeSent.set(true);
       },
       error: (error: HttpErrorResponse) => {
-        this.message.set(apiMessage(error));
+        this.dialog.danger(apiMessage(error));
         this.sending.set(false);
       },
     });

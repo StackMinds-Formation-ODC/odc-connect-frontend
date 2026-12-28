@@ -5,6 +5,7 @@ import { ApiSessionService } from '../../services/api-session.service';
 import { AuthService } from '../../services/auth.service';
 import { initials } from '../../utils/initials';
 import { ParticipantProfileService } from '../../services/participant-profile.service';
+import { DialogService } from '../../services/dialog.service';
 
 @Component({
   selector: 'app-participant-dashboard',
@@ -14,6 +15,7 @@ import { ParticipantProfileService } from '../../services/participant-profile.se
   encapsulation: ViewEncapsulation.None,
 })
 export class ParticipantDashboard {
+  private readonly dialog = inject(DialogService);
   private readonly profiles = inject(ParticipantProfileService);
   private readonly session = inject(ApiSessionService);
   private readonly auth = inject(AuthService);
@@ -30,15 +32,18 @@ export class ParticipantDashboard {
     this.profiles.load().subscribe({ error: (error) => this.fail(error) });
   }
 
-  protected logout(): void {
-    if (!confirm('Voulez-vous vraiment vous déconnecter ?')) return;
+  protected async logout(): Promise<void> {
+    const confirmed = await this.dialog.confirm('Voulez-vous vraiment vous déconnecter ?', {
+      action: 'Se déconnecter',
+    });
+    if (!confirmed) return;
     this.leave();
   }
 
   private fail(error: HttpErrorResponse): void {
     // Un 401 est déjà traité par l'intercepteur (retour à la connexion).
     if (error.status === 401) return;
-    alert((error.status && error.error?.message) || 'Serveur injoignable. Réessayez plus tard.');
+    this.dialog.apiError(error);
     if (error.status === 403) this.leave();
   }
 

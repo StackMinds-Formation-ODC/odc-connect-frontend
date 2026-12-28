@@ -1,6 +1,8 @@
 import { Routes } from '@angular/router';
 import {
   adminGuard,
+  companyGuard,
+  companyPasswordGuard,
   participantGuard,
   profileGuard,
   recoveryGuard,
@@ -52,6 +54,29 @@ export const routes: Routes = [
       import('./components/admin-dashboard/admin-dashboard').then((m) => m.AdminDashboard),
   },
   {
+    path: 'admin/entreprises',
+    title: 'Entreprises | ODC Connect',
+    canActivate: [adminGuard],
+    data: { section: 'companies' },
+    loadComponent: () =>
+      import('./components/admin-dashboard/admin-dashboard').then((m) => m.AdminDashboard),
+  },
+  {
+    path: 'admin/offres',
+    title: 'Offres | ODC Connect',
+    canActivate: [adminGuard],
+    data: { section: 'offers' },
+    loadComponent: () =>
+      import('./components/admin-dashboard/admin-dashboard').then((m) => m.AdminDashboard),
+  },
+  {
+    path: 'entreprise',
+    title: 'Espace entreprise | ODC Connect',
+    canActivate: [companyGuard],
+    loadComponent: () =>
+      import('./components/company-space/company-space').then((m) => m.CompanySpace),
+  },
+  {
     path: '',
     loadComponent: () => import('./components/auth-layout/auth-layout').then((m) => m.AuthLayout),
     children: [
@@ -77,6 +102,29 @@ export const routes: Routes = [
         data: {
           heading: 'Pilotez la communauté ODC Connect.',
           text: "Validez les comptes, suivez les talents et les entreprises partenaires depuis l'espace d'administration.",
+        },
+      },
+      {
+        path: 'entreprise/connexion',
+        title: 'Connexion entreprise | ODC Connect',
+        loadComponent: () =>
+          import('./components/company-login/company-login').then((m) => m.CompanyLogin),
+        data: {
+          theme: 'company',
+          heading: 'Recrutez les talents formés par ODC.',
+          text: 'Accédez à votre espace entreprise partenaire ODC Connect.',
+        },
+      },
+      {
+        path: 'entreprise/nouveau-mot-de-passe',
+        title: 'Nouveau mot de passe | ODC Connect',
+        canActivate: [companyPasswordGuard],
+        loadComponent: () =>
+          import('./components/company-password/company-password').then((m) => m.CompanyPassword),
+        data: {
+          theme: 'company',
+          heading: 'Sécurisez votre espace entreprise.',
+          text: 'Choisissez un mot de passe que vous seul connaissez.',
         },
       },
       {

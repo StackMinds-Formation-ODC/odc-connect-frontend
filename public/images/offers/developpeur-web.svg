@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500">
+  <rect width="800" height="500" fill="#1f1a17"/>
+  <circle cx="720" cy="40" r="170" fill="#fff" opacity=".07"/>
+  <rect x="500" y="120" width="240" height="170" rx="14" fill="#fff"/><path d="M570 170l-36 35 36 35M670 170l36 35-36 35M638 160l-36 90" fill="none" stroke="#1f1a17" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="56" y="60" width="56" height="8" fill="#ff7900"/>
+  <g fill="#fff" font-family="Arial, Helvetica, sans-serif">
+    <text x="56" y="112" font-size="24" font-weight="700" letter-spacing="3">CDD</text>
+    <text x="56" y="205" font-size="46" font-weight="700">Développeur</text><text x="56" y="261" font-size="46" font-weight="700">Web Junior</text>
+    <text x="56" y="440" font-size="26">Tech Burkina</text>
+  </g>
+</svg>

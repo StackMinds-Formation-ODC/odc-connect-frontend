@@ -1,0 +1,57 @@
+<!-- Un élément neuf par message : le suivant de la file se rouvre de lui-même. -->
+@for (dialog of [dialogs.current()]; track dialog) {
+  @if (dialog) {
+    <dialog
+      #box
+      [attr.data-tone]="dialog.tone"
+      [attr.role]="dialog.cancel ? 'dialog' : 'alertdialog'"
+      aria-labelledby="dialogTitle"
+      aria-describedby="dialogMessage"
+      (cancel)="dismiss($event, dialog)"
+    >
+      <form (submit)="submit($event, dialog)">
+        <span class="icon"
+          ><i class="fa-solid" [class]="icons[dialog.tone]" aria-hidden="true"></i
+        ></span>
+        <h2 id="dialogTitle">{{ dialog.title }}</h2>
+        <p id="dialogMessage">{{ dialog.message }}</p>
+
+        @if (dialog.inputLabel) {
+          <label>
+            {{ dialog.inputLabel }}
+            <textarea
+              #input
+              rows="3"
+              maxlength="500"
+              required
+              autofocus
+              (input)="text.set(input.value)"
+            ></textarea>
+          </label>
+        }
+
+        <div class="buttons">
+          @if (dialog.cancel) {
+            <!-- Sans saisie, le focus va sur « Annuler » : Entrée ne valide rien par mégarde. -->
+            <button
+              type="button"
+              class="cancel"
+              [attr.autofocus]="dialog.inputLabel ? null : ''"
+              (click)="answer(dialog, null)"
+            >
+              {{ dialog.cancel }}
+            </button>
+          }
+          <button
+            type="submit"
+            class="action"
+            [attr.autofocus]="dialog.cancel ? null : ''"
+            [disabled]="!!dialog.inputLabel && !text().trim()"
+          >
+            {{ dialog.action }}
+          </button>
+        </div>
+      </form>
+    </dialog>
+  }
+}

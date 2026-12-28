@@ -33,8 +33,6 @@
     <strong>{{ countdown() }}</strong>
   </div>
 
-  <p class="otp-message" role="alert">{{ message() }}</p>
-
   <button type="submit" class="submit-btn" [disabled]="busy() || expired()">
     Vérifier mon numéro
   </button>

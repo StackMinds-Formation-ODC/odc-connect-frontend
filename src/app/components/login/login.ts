@@ -4,7 +4,9 @@ import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { ApiSessionService } from '../../services/api-session.service';
 import { AuthService } from '../../services/auth.service';
+import { apiMessage } from '../../services/registration.service';
 import { isPhone, normalizePhone } from '../../utils/phone';
+import { DialogService } from '../../services/dialog.service';
 
 @Component({
   selector: 'app-login',
@@ -12,6 +14,7 @@ import { isPhone, normalizePhone } from '../../utils/phone';
   templateUrl: './login.html',
 })
 export class Login {
+  private readonly dialog = inject(DialogService);
   private readonly auth = inject(AuthService);
   private readonly session = inject(ApiSessionService);
   private readonly router = inject(Router);
@@ -26,11 +29,11 @@ export class Login {
   protected submit(): void {
     const { phone, password, remember } = this.form.getRawValue();
     if (!phone.trim() || !password) {
-      alert('Veuillez remplir tous les champs.');
+      this.dialog.warning('Veuillez remplir tous les champs.');
       return;
     }
     if (!isPhone(phone)) {
-      alert('Veuillez saisir un numéro de téléphone valide.');
+      this.dialog.warning('Veuillez saisir un numéro de téléphone valide.');
       return;
     }
     const identifier = normalizePhone(phone);
@@ -38,7 +41,7 @@ export class Login {
     if (this.auth.isDemoAccount(identifier)) {
       const error = this.auth.login(identifier, password, remember);
       if (error) {
-        alert(error);
+        this.dialog.danger(error);
         return;
       }
       this.session.logout();
@@ -52,21 +55,20 @@ export class Login {
     this.session.login(phone, password, remember, 'user').subscribe({
       next: ({ role }) => {
         if (role === 'RECRUITER') {
-          alert("L'espace entreprise n'est pas encore disponible.");
+          this.dialog.warning(
+            'Les entreprises se connectent depuis leur propre page : Espace entreprise.',
+          );
           return;
         }
         // L'administration a sa propre page : ici, on ne dit rien de plus qu'un échec.
         if (role === 'ADMIN') {
-          alert('Numéro ou mot de passe incorrect.');
+          this.dialog.danger('Numéro ou mot de passe incorrect.');
           return;
         }
         this.auth.logout();
         void this.router.navigateByUrl('/participant');
       },
-      error: (error: HttpErrorResponse) =>
-        alert(
-          (error.status && error.error?.message) || 'Serveur injoignable. Réessayez plus tard.',
-        ),
+      error: (error: HttpErrorResponse) => this.dialog.danger(apiMessage(error)),
     });
   }
 }

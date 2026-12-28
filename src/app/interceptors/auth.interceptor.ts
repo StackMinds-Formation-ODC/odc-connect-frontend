@@ -16,7 +16,12 @@ export const authInterceptor: HttpInterceptorFn = (request, next) => {
   return next(request.clone({ setHeaders: { Authorization: `Bearer ${token}` } })).pipe(
     catchError((error: HttpErrorResponse) => {
       if (error.status === 401) {
-        const loginUrl = session.role === 'ADMIN' ? '/admin/connexion' : '/connexion';
+        const loginUrl =
+          session.role === 'ADMIN'
+            ? '/admin/connexion'
+            : session.role === 'RECRUITER'
+              ? '/entreprise/connexion'
+              : '/connexion';
         session.logout();
         void router.navigateByUrl(loginUrl);
       }

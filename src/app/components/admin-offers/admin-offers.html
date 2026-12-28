@@ -1,0 +1,59 @@
+<section class="content-card">
+  <div class="section-heading">
+    <div>
+      <h2>Offres</h2>
+      <p>Une offre n'est visible des participants qu'après votre validation.</p>
+    </div>
+    <span class="pending-badge">
+      <span></span>
+      <span>{{ pending() }} à valider</span>
+    </span>
+  </div>
+
+  <div class="table-toolbar">
+    <select #s aria-label="Filtrer par statut" (change)="filter(s.value)">
+      <option value="PENDING_MODERATION">En attente de validation</option>
+      <option value="PUBLISHED">Publiées</option>
+      <option value="REJECTED">Refusées</option>
+      <option value="EXPIRED">Expirées</option>
+      <option value="all">Toutes</option>
+    </select>
+  </div>
+
+  @for (offer of filtered(); track offer.id) {
+    <article class="moderation">
+      <img [appApiImage]="posterOf(offer)" [fallback]="defaultPoster" alt="Affiche" />
+      <div>
+        <span class="status" [class]="statusClasses[statusOf(offer)]">{{
+          statusLabels[statusOf(offer)]
+        }}</span>
+        <h3>{{ offer.title }}</h3>
+        <p>
+          <strong>{{ offer.companyName }}</strong> · {{ typeLabels[offer.type] }} ·
+          {{ presenceLabels[offer.presenceType] }} · {{ offer.city }} · Date limite :
+          {{ date(offer.deadline) }}
+        </p>
+        <p>Compétences : {{ offer.skills.join(', ') || 'aucune' }}</p>
+        <p class="moderation-description">{{ offer.description }}</p>
+        @if (offer.status === 'REJECTED') {
+          <p>Motif du refus : {{ offer.moderationComment }}</p>
+        }
+        @if (offer.status === 'PENDING_MODERATION') {
+          <div class="action-buttons">
+            <button type="button" class="action-btn approve-btn" (click)="publish(offer)">
+              <i class="fa-solid fa-check"></i> Publier
+            </button>
+            <button type="button" class="action-btn reject-btn" (click)="reject(offer)">
+              <i class="fa-solid fa-xmark"></i> Refuser
+            </button>
+          </div>
+        }
+      </div>
+    </article>
+  } @empty {
+    <div class="empty-state">
+      <i class="fa-solid fa-folder-open"></i>
+      <p>Aucune offre dans cette liste.</p>
+    </div>
+  }
+</section>

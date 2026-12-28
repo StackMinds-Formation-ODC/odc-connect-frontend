@@ -4,6 +4,8 @@ import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { ApiSessionService } from '../../services/api-session.service';
 import { AuthService } from '../../services/auth.service';
+import { apiMessage } from '../../services/registration.service';
+import { DialogService } from '../../services/dialog.service';
 
 @Component({
   selector: 'app-admin-login',
@@ -11,6 +13,7 @@ import { AuthService } from '../../services/auth.service';
   templateUrl: './admin-login.html',
 })
 export class AdminLogin {
+  private readonly dialog = inject(DialogService);
   private readonly auth = inject(AuthService);
   private readonly session = inject(ApiSessionService);
   private readonly router = inject(Router);
@@ -25,26 +28,23 @@ export class AdminLogin {
   protected submit(): void {
     const { email, password, remember } = this.form.getRawValue();
     if (!email.trim() || !password) {
-      alert('Veuillez remplir tous les champs.');
+      this.dialog.warning('Veuillez remplir tous les champs.');
       return;
     }
     if (!/^[^\s@]+@[^\s@]+$/.test(email.trim())) {
-      alert('Veuillez saisir une adresse e-mail valide.');
+      this.dialog.warning('Veuillez saisir une adresse e-mail valide.');
       return;
     }
     this.session.login(email.trim(), password, remember, 'admin').subscribe({
       next: ({ role }) => {
         if (role !== 'ADMIN') {
-          alert('E-mail ou mot de passe incorrect.');
+          this.dialog.danger('E-mail ou mot de passe incorrect.');
           return;
         }
         this.auth.logout();
         void this.router.navigateByUrl('/admin');
       },
-      error: (error: HttpErrorResponse) =>
-        alert(
-          (error.status && error.error?.message) || 'Serveur injoignable. Réessayez plus tard.',
-        ),
+      error: (error: HttpErrorResponse) => this.dialog.danger(apiMessage(error)),
     });
   }
 }

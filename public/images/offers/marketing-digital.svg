@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500">
+  <rect width="800" height="500" fill="#0b5d4b"/>
+  <circle cx="720" cy="40" r="170" fill="#fff" opacity=".07"/>
+  <g fill="#fff"><rect x="510" y="230" width="48" height="70" rx="8"/><rect x="578" y="190" width="48" height="110" rx="8"/><rect x="646" y="140" width="48" height="160" rx="8"/></g><path d="M500 185l80-55 55 25 90-70" fill="none" stroke="#ff7900" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="56" y="60" width="56" height="8" fill="#ff7900"/>
+  <g fill="#fff" font-family="Arial, Helvetica, sans-serif">
+    <text x="56" y="112" font-size="24" font-weight="700" letter-spacing="3">CDI</text>
+    <text x="56" y="205" font-size="46" font-weight="700">Assistant</text><text x="56" y="261" font-size="46" font-weight="700">Marketing</text><text x="56" y="317" font-size="46" font-weight="700">Digital</text>
+    <text x="56" y="440" font-size="26">Digital Africa</text>
+  </g>
+</svg>

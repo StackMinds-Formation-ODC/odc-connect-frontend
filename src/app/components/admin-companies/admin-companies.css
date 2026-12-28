@@ -1,0 +1,33 @@
+.company-create {
+  margin-bottom: 24px;
+}
+
+.company-create form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 24px;
+}
+
+.company-create label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-weight: 600;
+}
+
+.company-create input {
+  height: 48px;
+  padding: 0 16px;
+}
+
+.company-create button {
+  justify-self: start;
+  justify-content: center;
+}
+
+@media (max-width: 700px) {
+  .company-create form {
+    grid-template-columns: 1fr;
+  }
+}

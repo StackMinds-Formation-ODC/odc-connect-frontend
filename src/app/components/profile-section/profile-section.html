@@ -85,8 +85,7 @@
           </strong>
         </div>
         <div>
-          <span>Centres d’intérêt</span
-          ><strong>{{ a.centerOfInterest || 'Non renseignés' }}</strong>
+          <span>Centres d’intérêt</span><strong>{{ interestLabels() || 'Non renseignés' }}</strong>
         </div>
         <div>
           <span>Statut du compte</span><strong class="account-status">Compte approuvé</strong>
@@ -175,23 +174,26 @@
               placeholder="linkedin.com/in/..."
             />
           </div>
-          <div class="form-group full-width">
-            <label for="editInterests">Centres d’intérêt</label>
-            <input
-              type="text"
-              id="editInterests"
-              formControlName="centerOfInterest"
-              maxlength="500"
-              placeholder="Séparés par des virgules"
-            />
-          </div>
+          <fieldset class="form-group full-width interests">
+            <legend>Centres d’intérêt ({{ maxInterests }} au maximum)</legend>
+            @for (interest of interests; track interest.value) {
+              <label>
+                <input
+                  type="checkbox"
+                  [value]="interest.value"
+                  [checked]="isChosen(interest.value)"
+                  [disabled]="isLocked(interest.value)"
+                  (change)="toggleInterest(interest.value)"
+                />
+                {{ interest.label }}
+              </label>
+            }
+          </fieldset>
           <div class="form-group full-width">
             <label for="editBio">Présentation personnelle</label>
             <textarea id="editBio" formControlName="bio" rows="4" maxlength="2000"></textarea>
           </div>
         </div>
-
-        <p class="form-error" role="alert">{{ message() }}</p>
 
         <div class="profile-form-actions">
           <button type="submit" class="save-profile-button" [disabled]="sending()">

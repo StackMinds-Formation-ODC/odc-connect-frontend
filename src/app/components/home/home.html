@@ -1,8 +1,10 @@
 <header class="home-header">
   <div class="home-wrap home-bar">
-    <a routerLink="/" class="home-brand">
-      <span class="brand-mark">ODC</span>
-      <span class="brand-name">ODC Connect</span>
+    <a routerLink="/" class="home-brand odc-logo">
+      <picture>
+        <source media="(max-width: 640px)" srcset="images/logo/icon.png" width="192" height="192" />
+        <img src="images/logo/horizontal.png" alt="ODC Connect" width="679" height="96" />
+      </picture>
     </a>
     <nav class="home-nav" aria-label="Navigation principale">
       <a href="#apropos" class="home-anchor">À propos</a>
@@ -82,6 +84,14 @@
         <i class="fa-solid fa-phone" aria-hidden="true"></i>{{ contact.phone }}
       </a>
     </address>
+    <img
+      class="home-footer-logo"
+      src="images/logo/stacked-dark.png"
+      alt="ODC Connect, emploi, stages et missions"
+      width="640"
+      height="553"
+      loading="lazy"
+    />
     <p class="home-copyright">© {{ year }} ODC Connect · Orange Digital Center</p>
   </div>
 </footer>

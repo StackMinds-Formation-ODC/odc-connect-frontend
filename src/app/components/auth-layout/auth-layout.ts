@@ -7,6 +7,8 @@ interface Visual {
   heading: string;
   text: string;
   points?: string[];
+  /** Habillage propre à un espace. */
+  theme?: 'company';
 }
 
 @Component({

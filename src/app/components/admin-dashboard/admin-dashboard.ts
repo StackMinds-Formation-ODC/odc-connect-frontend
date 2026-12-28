@@ -1,10 +1,12 @@
-import { HttpErrorResponse } from '@angular/common/http';
 import { Component, ViewEncapsulation, computed, inject, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { ApiSessionService } from '../../services/api-session.service';
 import { AccountStatus } from '../../models/account.model';
 import { Participant } from '../../models/participant.model';
 import { ParticipantsService } from '../../services/participants.service';
+import { AdminCompanies } from '../admin-companies/admin-companies';
+import { AdminOffers } from '../admin-offers/admin-offers';
+import { DialogService } from '../../services/dialog.service';
 
 const STATUS_LABELS: Record<AccountStatus, string> = {
   unverified: 'Non vérifié',
@@ -16,15 +18,19 @@ const STATUS_LABELS: Record<AccountStatus, string> = {
 
 @Component({
   selector: 'app-admin-dashboard',
-  imports: [RouterLink],
+  imports: [RouterLink, AdminCompanies, AdminOffers],
   templateUrl: './admin-dashboard.html',
   styleUrl: './admin-dashboard.css',
   encapsulation: ViewEncapsulation.None,
 })
 export class AdminDashboard {
+  private readonly dialog = inject(DialogService);
   private readonly service = inject(ParticipantsService);
   private readonly session = inject(ApiSessionService);
 
+  /** Rubrique affichée ; absente sur le tableau de bord des participants. */
+  protected readonly section: 'companies' | 'offers' | undefined =
+    inject(ActivatedRoute).snapshot.data['section'];
   protected readonly labels = STATUS_LABELS;
   protected readonly menuOpen = signal(false);
   protected readonly search = signal('');
@@ -59,37 +65,35 @@ export class AdminDashboard {
   });
 
   constructor() {
-    this.service.load().subscribe({ error: (error) => this.fail(error) });
+    this.service.load().subscribe({ error: (error) => this.dialog.apiError(error) });
   }
 
-  protected approve(p: Participant): void {
-    if (!confirm(`Voulez-vous valider le compte de ${p.firstName} ${p.lastName} ?`)) return;
+  protected async approve(p: Participant): Promise<void> {
+    const confirmed = await this.dialog.confirm(
+      `Voulez-vous valider le compte de ${p.firstName} ${p.lastName} ?`,
+      { action: 'Valider', tone: 'success' },
+    );
+    if (!confirmed) return;
     this.service.decide(p.id, 'approved').subscribe({
-      next: () => alert('Le compte du participant a été validé.'),
-      error: (error) => this.fail(error),
+      next: () => this.dialog.success('Le compte du participant a été validé.'),
+      error: (error) => this.dialog.apiError(error),
     });
   }
 
-  protected reject(p: Participant): void {
-    const reason = prompt('Veuillez indiquer le motif du refus :');
+  protected async reject(p: Participant): Promise<void> {
+    const reason = await this.dialog.prompt(
+      `Refuser le compte de ${p.firstName} ${p.lastName} ?`,
+      'Motif du refus',
+      { title: 'Refus du compte', action: 'Refuser', tone: 'danger' },
+    );
     if (reason === null) return;
-    if (!reason.trim()) {
-      alert('Le motif du refus est obligatoire.');
-      return;
-    }
-    this.service.decide(p.id, 'rejected', reason.trim()).subscribe({
-      next: () => alert('La demande a été refusée.'),
-      error: (error) => this.fail(error),
+    this.service.decide(p.id, 'rejected', reason).subscribe({
+      next: () => this.dialog.success('La demande a été refusée.'),
+      error: (error) => this.dialog.apiError(error),
     });
   }
 
   protected logout(): void {
     this.session.logout();
-  }
-
-  private fail(error: HttpErrorResponse): void {
-    // Un 401 est déjà traité par l'intercepteur (retour à la connexion).
-    if (error.status === 401) return;
-    alert((error.status && error.error?.message) || 'Serveur injoignable. Réessayez plus tard.');
   }
 }

@@ -37,7 +37,7 @@ export type Profile = Pick<
 > & {
   odcRegistrationNumber?: string;
   job?: string;
-  centerOfInterest?: string;
+  centerOfInterest?: string[];
   whatsappPhone?: string;
   githubUrl?: string;
   linkedinUrl?: string;

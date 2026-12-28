@@ -4,6 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { API_URL } from '../../services/api';
 import { VerifyOtp } from './verify-otp';
+import { DialogService } from '../../services/dialog.service';
 
 const URL = `${API_URL}/registrations/otp/verification`;
 
@@ -55,7 +56,7 @@ describe('VerifyOtp', () => {
       );
     await fixture.whenStable();
 
-    expect(element.textContent).toContain('Code incorrect');
+    expect(TestBed.inject(DialogService).current()?.message).toContain('Code incorrect');
     expect(navigate).not.toHaveBeenCalled();
   });
 

@@ -7,20 +7,28 @@ const SESSION_KEY = 'odcSession';
 
 export type Role = 'ADMIN' | 'RECRUITER' | 'PARTICIPANT';
 
-/** Page de connexion utilisée : l'administration ou le site. */
-export type LoginSpace = 'admin' | 'user';
+/** Page de connexion utilisée : administration, entreprise ou participant. */
+export type LoginSpace = 'admin' | 'company' | 'user';
+
+const SPACE_ROLES: Record<LoginSpace, Role> = {
+  admin: 'ADMIN',
+  company: 'RECRUITER',
+  user: 'PARTICIPANT',
+};
 
 interface LoginResponse {
   accessToken: string;
   expiresIn: number;
   email: string;
   role: Role;
+  mustChangePassword: boolean;
 }
 
 interface Session {
   token: string;
   role: Role;
   expiresAt: number;
+  mustChangePassword?: boolean;
 }
 
 /** Session ouverte par l'API. Le serveur reste seul juge des droits. */
@@ -36,10 +44,12 @@ export class ApiSessionService {
     return this.read()?.role ?? null;
   }
 
-  /**
-   * Aucune session n'est ouverte si le rôle ne correspond pas à la page de connexion,
-   * ni pour les recruteurs, qui n'ont pas encore d'espace.
-   */
+  /** Vrai tant que le mot de passe par défaut n'a pas été changé. */
+  get mustChangePassword(): boolean {
+    return !!this.read()?.mustChangePassword;
+  }
+
+  /** Aucune session n'est ouverte si le rôle ne correspond pas à la page de connexion. */
   login(
     identifier: string,
     password: string,
@@ -49,21 +59,31 @@ export class ApiSessionService {
     return this.http.post<LoginResponse>(`${API_URL}/auth/login`, { identifier, password }).pipe(
       tap((response) => {
         this.logout();
-        const isAdmin = response.role === 'ADMIN';
-        if (response.role === 'RECRUITER' || isAdmin !== (space === 'admin')) return;
-        const session: Session = {
-          token: response.accessToken,
-          role: response.role,
-          expiresAt: Date.now() + response.expiresIn * 1000,
-        };
-        (remember ? localStorage : sessionStorage).setItem(SESSION_KEY, JSON.stringify(session));
+        if (response.role === SPACE_ROLES[space]) this.open(response, remember);
       }),
     );
+  }
+
+  changePassword(currentPassword: string, newPassword: string): Observable<LoginResponse> {
+    const remember = !!localStorage.getItem(SESSION_KEY);
+    return this.http
+      .post<LoginResponse>(`${API_URL}/auth/password`, { currentPassword, newPassword })
+      .pipe(tap((response) => this.open(response, remember)));
   }
 
   logout(): void {
     sessionStorage.removeItem(SESSION_KEY);
     localStorage.removeItem(SESSION_KEY);
+  }
+
+  private open(response: LoginResponse, remember: boolean): void {
+    const session: Session = {
+      token: response.accessToken,
+      role: response.role,
+      expiresAt: Date.now() + response.expiresIn * 1000,
+      mustChangePassword: response.mustChangePassword,
+    };
+    (remember ? localStorage : sessionStorage).setItem(SESSION_KEY, JSON.stringify(session));
   }
 
   private read(): Session | null {

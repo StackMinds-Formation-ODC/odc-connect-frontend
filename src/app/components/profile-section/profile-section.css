@@ -1,116 +1,105 @@
 /* ---------- Profil : sections ---------- */
 
 app-profile-section {
-    display: flex;
-    flex-direction: column;
-    gap: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
 }
 
 .profile-bio,
 .profile-cv {
-    margin-bottom: 24px;
+  margin-bottom: 24px;
 }
 
 .profile-bio span {
-    font-size: 14px;
-    color: var(--muted);
+  font-size: 14px;
+  color: var(--muted);
 }
 
 .profile-cv {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
 }
 
 .file-button {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    margin-top: 8px;
-    min-height: 44px;
-    padding: 0 16px;
-    border: 1.5px solid var(--line);
-    border-radius: var(--r-md);
-    font-size: 15px;
-    font-weight: 600;
-    cursor: pointer;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--r-md);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
 }
 
 .profile-cv .file-button {
-    margin-top: 0;
+  margin-top: 0;
 }
 
 .file-button:hover,
 .file-button:focus-within {
-    border-color: var(--ink);
+  border-color: var(--ink);
 }
 
 /* Invisible mais toujours atteignable au clavier */
 .file-button input {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    opacity: 0;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
 }
 
-.profile-list .section-heading {
-    flex-wrap: wrap;
-    align-items: center;
-}
-
-.item-form {
-    margin-bottom: 20px;
-}
-
-.item-form textarea,
 #profileForm textarea {
-    width: 100%;
+  width: 100%;
 }
 
-.profile-item {
-    display: flex;
-    justify-content: space-between;
-    gap: 16px;
-    padding: 14px 0;
-    border-top: 1px solid var(--line-soft);
-    overflow-wrap: anywhere;
+/* Centres d'intérêt : des cases en ligne, à la place des champs pleine largeur */
+.interests {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  border: 0;
+  padding: 0;
 }
 
-.profile-item h3 {
-    font-family: var(--font-body);
-    font-size: 17px;
-    font-weight: 700;
-    letter-spacing: 0;
+.interests legend {
+  margin-bottom: 8px;
+  font-size: 15px;
+  font-weight: 600;
 }
 
-.item-details {
-    font-size: 15px;
-    color: var(--muted);
+.interests.form-group label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 14px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--r-md);
+  font-weight: 400;
+  cursor: pointer;
 }
 
-.item-actions {
-    display: flex;
-    gap: 4px;
-    flex-shrink: 0;
+.interests.form-group label:has(input:checked) {
+  border-color: var(--orange);
+  font-weight: 600;
 }
 
-.item-actions button {
-    width: 44px;
-    height: 44px;
-    border: 0;
-    border-radius: var(--r-md);
-    background: transparent;
-    color: var(--muted);
+.interests.form-group label:has(input:disabled) {
+  opacity: 0.5;
+  cursor: default;
 }
 
-.item-actions button:hover {
-    background: var(--bg);
-    color: var(--ink);
-}
-
-.form-error {
-    color: var(--danger);
-    font-size: 15px;
+.interests.form-group input {
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  accent-color: var(--orange);
 }
