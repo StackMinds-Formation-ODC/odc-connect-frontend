@@ -1,24 +1,39 @@
-import { Component, ViewEncapsulation, computed, inject, signal } from '@angular/core';
+import { Component, ViewEncapsulation, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
+import { EMPTY, Subject, catchError, debounce, of, switchMap, timer } from 'rxjs';
+import { AdminAccountService } from '../../services/admin-account.service';
 import { ApiSessionService } from '../../services/api-session.service';
-import { AccountStatus } from '../../models/account.model';
 import { Participant } from '../../models/participant.model';
 import { ParticipantsService } from '../../services/participants.service';
+import { AdminAccountModal } from '../admin-account-modal/admin-account-modal';
+import { AdminApplications } from '../admin-applications/admin-applications';
 import { AdminCompanies } from '../admin-companies/admin-companies';
 import { AdminOffers } from '../admin-offers/admin-offers';
+import { ParticipantModal } from '../participant-modal/participant-modal';
 import { DialogService } from '../../services/dialog.service';
+import { Pagination } from '../pagination/pagination';
 
-const STATUS_LABELS: Record<AccountStatus, string> = {
-  unverified: 'Non vérifié',
-  pending: 'En attente',
-  approved: 'Validé',
-  rejected: 'Refusé',
-  suspended: 'Suspendu',
+/** Attente après la dernière frappe avant d'interroger l'API. */
+const SEARCH_DELAY_MS = 300;
+
+const SECTION_TITLES = {
+  companies: 'Entreprises',
+  offers: 'Offres',
+  applications: 'Candidatures',
 };
 
 @Component({
   selector: 'app-admin-dashboard',
-  imports: [RouterLink, AdminCompanies, AdminOffers],
+  imports: [
+    RouterLink,
+    AdminAccountModal,
+    AdminApplications,
+    AdminCompanies,
+    AdminOffers,
+    Pagination,
+    ParticipantModal,
+  ],
   templateUrl: './admin-dashboard.html',
   styleUrl: './admin-dashboard.css',
   encapsulation: ViewEncapsulation.None,
@@ -27,14 +42,16 @@ export class AdminDashboard {
   private readonly dialog = inject(DialogService);
   private readonly service = inject(ParticipantsService);
   private readonly session = inject(ApiSessionService);
+  protected readonly account = inject(AdminAccountService);
+  protected readonly accountOpen = signal(false);
 
   /** Rubrique affichée ; absente sur le tableau de bord des participants. */
-  protected readonly section: 'companies' | 'offers' | undefined =
+  protected readonly section: keyof typeof SECTION_TITLES | undefined =
     inject(ActivatedRoute).snapshot.data['section'];
-  protected readonly labels = STATUS_LABELS;
+  protected readonly title = this.section ? SECTION_TITLES[this.section] : 'Tableau de bord';
   protected readonly menuOpen = signal(false);
-  protected readonly search = signal('');
-  protected readonly status = signal('all');
+  /** Participant affiché dans la fenêtre de détail. */
+  protected readonly selected = signal<Participant | null>(null);
   protected readonly today = new Date().toLocaleDateString('fr-FR', {
     weekday: 'long',
     day: 'numeric',
@@ -42,53 +59,66 @@ export class AdminDashboard {
     year: 'numeric',
   });
 
-  protected readonly stats = computed(() => {
-    const list = this.service.participants();
-    const count = (status: AccountStatus) => list.filter((p) => p.status === status).length;
-    return {
-      total: list.length,
-      pending: count('pending'),
-      approved: count('approved'),
-      rejected: count('rejected'),
-    };
-  });
+  protected readonly stats = this.service.stats;
+  protected readonly participants = this.service.participants;
+  protected readonly pagination = this.service.pagination;
 
-  protected readonly filtered = computed(() => {
-    const term = this.search().toLowerCase().trim();
-    return this.service
-      .participants()
-      .filter(
-        (p) =>
-          (`${p.firstName} ${p.lastName}`.toLowerCase().includes(term) || p.phone.includes(term)) &&
-          (this.status() === 'all' || p.status === this.status()),
-      );
-  });
+  private search = '';
+  private readonly queries = new Subject<{ page: number; wait: number }>();
 
   constructor() {
-    this.service.load().subscribe({ error: (error) => this.dialog.apiError(error) });
+    this.queries
+      .pipe(
+        debounce(({ wait }) => (wait ? timer(wait) : of(0))),
+        // switchMap : une réponse tardive n'écrase pas celle d'une recherche plus récente.
+        switchMap(({ page }) =>
+          this.service.load(page, this.search).pipe(
+            catchError((error) => {
+              this.dialog.apiError(error);
+              return EMPTY;
+            }),
+          ),
+        ),
+        takeUntilDestroyed(),
+      )
+      .subscribe();
+    this.account.load().subscribe({ error: (error) => this.dialog.apiError(error) });
+    if (!this.section) {
+      this.goTo(1);
+      this.service.loadStats().subscribe({ error: (error) => this.dialog.apiError(error) });
+    }
   }
 
-  protected async approve(p: Participant): Promise<void> {
+  protected goTo(page: number): void {
+    this.queries.next({ page, wait: 0 });
+  }
+
+  /** Une nouvelle recherche repart de la première page. */
+  protected find(term: string): void {
+    this.search = term;
+    this.queries.next({ page: 1, wait: SEARCH_DELAY_MS });
+  }
+
+  protected async revoke(p: Participant): Promise<void> {
     const confirmed = await this.dialog.confirm(
-      `Voulez-vous valider le compte de ${p.firstName} ${p.lastName} ?`,
-      { action: 'Valider', tone: 'success' },
+      `Révoquer l'accès de ${p.firstName} ${p.lastName} ? Cette personne ne pourra plus se connecter.`,
+      { action: 'Révoquer', tone: 'danger' },
     );
     if (!confirmed) return;
-    this.service.decide(p.id, 'approved').subscribe({
-      next: () => this.dialog.success('Le compte du participant a été validé.'),
+    this.service.setAccess(p.id, false).subscribe({
+      next: () => this.dialog.success("L'accès a été révoqué."),
       error: (error) => this.dialog.apiError(error),
     });
   }
 
-  protected async reject(p: Participant): Promise<void> {
-    const reason = await this.dialog.prompt(
-      `Refuser le compte de ${p.firstName} ${p.lastName} ?`,
-      'Motif du refus',
-      { title: 'Refus du compte', action: 'Refuser', tone: 'danger' },
+  protected async restore(p: Participant): Promise<void> {
+    const confirmed = await this.dialog.confirm(
+      `Rétablir l'accès de ${p.firstName} ${p.lastName} ?`,
+      { action: 'Rétablir', tone: 'success' },
     );
-    if (reason === null) return;
-    this.service.decide(p.id, 'rejected', reason).subscribe({
-      next: () => this.dialog.success('La demande a été refusée.'),
+    if (!confirmed) return;
+    this.service.setAccess(p.id, true).subscribe({
+      next: () => this.dialog.success("L'accès a été rétabli."),
       error: (error) => this.dialog.apiError(error),
     });
   }

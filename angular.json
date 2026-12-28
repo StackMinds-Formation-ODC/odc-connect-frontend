@@ -34,6 +34,12 @@
           },
           "configurations": {
             "production": {
+              "fileReplacements": [
+                {
+                  "replace": "src/app/services/api.ts",
+                  "with": "src/app/services/api.prod.ts"
+                }
+              ],
               "budgets": [
                 {
                   "type": "initial",

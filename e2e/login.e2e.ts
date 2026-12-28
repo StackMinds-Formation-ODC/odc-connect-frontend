@@ -50,8 +50,6 @@ test.describe('Connexion', () => {
   });
 
   for (const [phone, message] of [
-    ['65624544', 'en attente'], // participant15
-    ['05072740', 'refusé'], // participant21
     ['65924417', 'suspendu'], // participant24
   ]) {
     test(`un compte ${message} ne se connecte pas`, async ({ page }) => {

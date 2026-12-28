@@ -1,8 +1,7 @@
 # ODC Connect (frontend Angular 22)
 
-Portage de la maquette HTML/CSS. La connexion, l'administration et le profil participant passent
-par l'API Spring Boot (`odc-connect-backend`, port 8080). L'inscription, le code OTP et les offres
-sont encore simulés dans le navigateur.
+Portage de la maquette HTML/CSS. Les données passent par l'API Spring Boot
+(`odc-connect-backend`, port 8080).
 
 ## Lancer
 
@@ -24,13 +23,13 @@ En production, le serveur web doit renvoyer `index.html` pour les routes inconnu
 | `/connexion` | Connexion |
 | `/inscription`, `/verification` | Inscription et code OTP |
 | `/mot-de-passe-oublie`, `/mot-de-passe-oublie/verification`, `/nouveau-mot-de-passe` | Récupération |
-| `/participant` | Espace participant (compte validé et connecté) |
+| `/participant` | Espace participant (compte connecté, non révoqué) |
 | `/admin` | Administration (compte administrateur de l'API) |
 
-## Parcours de démonstration
+## Comptes participants
 
-L'administration ne voit que les comptes enregistrés sur le serveur. Un compte créé par le
-formulaire d'inscription reste dans le navigateur : il ne peut pas encore y être validé.
+Un compte est actif dès l'inscription : ODC ne le valide pas. L'administration peut consulter son
+détail, révoquer son accès et le rétablir.
 
 ## Organisation
 

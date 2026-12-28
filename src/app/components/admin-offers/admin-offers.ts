@@ -1,4 +1,5 @@
-import { Component, ViewEncapsulation, computed, inject, signal } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
+import { Component, ViewEncapsulation, inject, signal } from '@angular/core';
 import { ApiImage } from '../../directives/api-image';
 import {
   ApiOffer,
@@ -13,6 +14,9 @@ import {
 } from '../../models/offer.model';
 import { ALL_OFFERS, OffersApiService } from '../../services/offers-api.service';
 import { DialogService } from '../../services/dialog.service';
+import { PagedList } from '../../utils/paged-list';
+import { OfferDetailModal } from '../offer-detail-modal/offer-detail-modal';
+import { Pagination } from '../pagination/pagination';
 
 /** Classes de couleur du tableau de bord. */
 const STATUS_CLASSES: Record<OfferStatus, string> = {
@@ -24,7 +28,7 @@ const STATUS_CLASSES: Record<OfferStatus, string> = {
 
 @Component({
   selector: 'app-admin-offers',
-  imports: [ApiImage],
+  imports: [ApiImage, OfferDetailModal, Pagination],
   templateUrl: './admin-offers.html',
   styleUrl: './admin-offers.css',
   encapsulation: ViewEncapsulation.None,
@@ -41,20 +45,26 @@ export class AdminOffers {
   protected readonly date = frenchDate;
   protected readonly defaultPoster = DEFAULT_POSTER;
 
-  protected readonly offers = signal<ApiOffer[]>([]);
-  protected readonly status = signal<OfferStatus | 'all'>('PENDING_MODERATION');
-  protected readonly pending = computed(
-    () => this.offers().filter((o) => o.status === 'PENDING_MODERATION').length,
+  private status: OfferStatus | 'all' = 'all';
+  protected readonly list = new PagedList<ApiOffer>(
+    (page) => this.api.all(page, this.status),
+    (error) => this.dialog.apiError(error),
   );
-  protected readonly filtered = computed(() =>
-    this.offers().filter((o) => this.status() === 'all' || displayedStatus(o) === this.status()),
-  );
+  protected readonly pending = signal(0);
+  protected readonly selected = signal<ApiOffer | null>(null);
+
+  /** Après une décision : la liste et le compteur « à valider » changent. */
+  private readonly refresh = {
+    next: () => {
+      this.list.reload();
+      this.countPending();
+    },
+    error: (error: HttpErrorResponse) => this.dialog.apiError(error),
+  };
 
   constructor() {
-    this.api.all().subscribe({
-      next: (offers) => this.offers.set([...offers].sort((a, b) => b.id - a.id)),
-      error: (error) => this.dialog.apiError(error),
-    });
+    this.list.goTo(1);
+    this.countPending();
   }
 
   protected posterOf(offer: ApiOffer): string | null {
@@ -62,7 +72,8 @@ export class AdminOffers {
   }
 
   protected filter(value: string): void {
-    this.status.set(value as OfferStatus | 'all');
+    this.status = value as OfferStatus | 'all';
+    this.list.goTo(1);
   }
 
   protected async publish(offer: ApiOffer): Promise<void> {
@@ -84,10 +95,22 @@ export class AdminOffers {
     this.moderate(offer, 'REJECTED', reason);
   }
 
+  protected async unpublish(offer: ApiOffer): Promise<void> {
+    const confirmed = await this.dialog.confirm(
+      `Annuler la publication de l'offre « ${offer.title} » de ${offer.companyName} ? Les participants ne la verront plus et elle repassera en attente de validation.`,
+      { action: 'Retirer', tone: 'danger' },
+    );
+    if (!confirmed) return;
+    this.api.unpublish(offer.id).subscribe(this.refresh);
+  }
+
   private moderate(offer: ApiOffer, status: 'PUBLISHED' | 'REJECTED', comment?: string): void {
-    this.api.moderate(offer.id, status, comment).subscribe({
-      next: (updated) =>
-        this.offers.update((list) => list.map((o) => (o.id === updated.id ? updated : o))),
+    this.api.moderate(offer.id, status, comment).subscribe(this.refresh);
+  }
+
+  private countPending(): void {
+    this.api.pendingCount().subscribe({
+      next: (count) => this.pending.set(count),
       error: (error) => this.dialog.apiError(error),
     });
   }

@@ -63,9 +63,26 @@ test.describe('Offres : dépôt, validation, consultation', () => {
     await loginAdmin(admin, '/admin/offres');
     const pending = admin.locator('.moderation').filter({ hasText: title });
     await expect(pending).toContainText('Angular, TypeScript');
+    await pending.getByRole('button', { name: 'Détail' }).click();
+    const detail = admin.getByRole('dialog');
+    await expect(detail).toContainText('Développer des interfaces.');
+    await detail.getByRole('button', { name: 'Fermer' }).click();
+    await expect(detail).toHaveCount(0);
     await pending.getByRole('button', { name: 'Publier' }).click();
     await answerModal(admin, title, 'Publier');
-    await expect(pending).toHaveCount(0);
+    // La liste montre toutes les offres par défaut : l'offre reste, avec son nouveau statut.
+    await expect(admin.getByRole('combobox', { name: 'Filtrer par statut' })).toHaveValue('all');
+    await expect(pending.locator('.status')).toHaveText('Publiée');
+
+    // Administrateur : retrait, puis nouvelle publication
+    await pending.getByRole('button', { name: 'Annuler la publication' }).click();
+    await answerModal(admin, title, 'Retirer');
+    await expect(pending.locator('.status')).toContainText(/attente/i);
+    await viewer.reload();
+    await expect(viewer.locator('.offer-card').filter({ hasText: title })).toHaveCount(0);
+    await pending.getByRole('button', { name: 'Publier' }).click();
+    await answerModal(admin, title, 'Publier');
+    await expect(pending.locator('.status')).toHaveText('Publiée');
 
     // Participant : recherche, filtre, détails
     await viewer.reload();
@@ -104,7 +121,7 @@ test.describe('Offres : dépôt, validation, consultation', () => {
     await expect(reject.getByRole('button', { name: 'Refuser' })).toBeDisabled();
     await reject.locator('textarea').fill('Salaire non précisé');
     await reject.getByRole('button', { name: 'Refuser' }).click();
-    await expect(pending).toHaveCount(0);
+    await expect(pending.locator('.status')).toContainText(/refusée/i);
 
     // Entreprise : lit le motif, puis supprime
     await page.reload();

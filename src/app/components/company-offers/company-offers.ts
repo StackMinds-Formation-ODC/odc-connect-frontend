@@ -26,14 +26,21 @@ import {
   posterAddress,
 } from '../../models/offer.model';
 import { CompaniesService } from '../../services/companies.service';
-import { COMPANY_OFFERS, OffersApiService, Skill } from '../../services/offers-api.service';
+import {
+  COMPANY_OFFERS,
+  OfferStats,
+  OffersApiService,
+  Skill,
+} from '../../services/offers-api.service';
 import { DialogService } from '../../services/dialog.service';
+import { PagedList } from '../../utils/paged-list';
+import { Pagination } from '../pagination/pagination';
 
 const MAX_SKILLS = 10;
 
 @Component({
   selector: 'app-company-offers',
-  imports: [ReactiveFormsModule, ApiImage],
+  imports: [ReactiveFormsModule, ApiImage, Pagination],
   templateUrl: './company-offers.html',
 })
 export class CompanyOffers {
@@ -52,21 +59,18 @@ export class CompanyOffers {
   protected readonly date = frenchDate;
   protected readonly today = isoToday();
 
-  protected readonly offers = signal<ApiOffer[]>([]);
-  protected readonly loaded = signal(false);
+  protected readonly list = new PagedList<ApiOffer>(
+    (page) => this.api.mine(page),
+    (error) => this.dialog.apiError(error),
+  );
+  private readonly counts = signal<OfferStats>({ total: 0, published: 0, pending: 0, rejected: 0 });
   protected readonly stats = computed(() => {
-    const statuses = this.offers().map(displayedStatus);
-    const count = (status: string) => statuses.filter((s) => s === status).length;
+    const { total, published, pending, rejected } = this.counts();
     return [
-      { label: 'Offres déposées', value: statuses.length, icon: 'fa-briefcase', tone: 'all' },
-      { label: 'Publiées', value: count('PUBLISHED'), icon: 'fa-circle-check', tone: 'success' },
-      {
-        label: 'En attente',
-        value: count('PENDING_MODERATION'),
-        icon: 'fa-hourglass-half',
-        tone: 'warning',
-      },
-      { label: 'Refusées', value: count('REJECTED'), icon: 'fa-circle-xmark', tone: 'danger' },
+      { label: 'Offres déposées', value: total, icon: 'fa-briefcase', tone: 'all' },
+      { label: 'Publiées', value: published, icon: 'fa-circle-check', tone: 'success' },
+      { label: 'En attente', value: pending, icon: 'fa-hourglass-half', tone: 'warning' },
+      { label: 'Refusées', value: rejected, icon: 'fa-circle-xmark', tone: 'danger' },
     ];
   });
   /** Offre en cours de saisie : `new` pour une nouvelle, `null` si le formulaire est fermé. */
@@ -113,7 +117,8 @@ export class CompanyOffers {
   });
 
   constructor() {
-    this.load();
+    this.list.goTo(1);
+    this.loadStats();
     this.api.skills().subscribe({
       next: (skills) => this.catalogue.set(skills),
       error: (error) => this.dialog.apiError(error),
@@ -202,7 +207,8 @@ export class CompanyOffers {
         next: () => {
           this.saving.set(false);
           this.editing.set(null);
-          this.load();
+          // Une nouvelle offre arrive en tête de la première page.
+          this.refresh(current === 'new' ? 1 : this.list.page());
           this.dialog.success("Votre offre a été envoyée à l'administrateur pour validation.");
         },
         error: (error) => {
@@ -219,17 +225,19 @@ export class CompanyOffers {
     });
     if (!confirmed) return;
     this.api.remove(offer.id).subscribe({
-      next: () => this.load(),
+      next: () => this.refresh(this.list.page()),
       error: (error) => this.dialog.apiError(error),
     });
   }
 
-  private load(): void {
-    this.api.mine().subscribe({
-      next: (offers) => {
-        this.offers.set(offers);
-        this.loaded.set(true);
-      },
+  private refresh(page: number): void {
+    this.list.goTo(page);
+    this.loadStats();
+  }
+
+  private loadStats(): void {
+    this.api.mineStats().subscribe({
+      next: (stats) => this.counts.set(stats),
       error: (error) => this.dialog.apiError(error),
     });
   }

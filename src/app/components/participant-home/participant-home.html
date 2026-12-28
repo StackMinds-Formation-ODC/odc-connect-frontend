@@ -9,19 +9,19 @@
   <div class="stat-card">
     <div>
       <p>Offres disponibles</p>
-      <h2>{{ offers().length }}</h2>
+      <h2>{{ offers() }}</h2>
     </div>
   </div>
   <div class="stat-card">
     <div>
       <p>Mes candidatures</p>
-      <h2>0</h2>
+      <h2>{{ stats().total }}</h2>
     </div>
   </div>
   <div class="stat-card">
     <div>
       <p>Candidatures acceptées</p>
-      <h2>0</h2>
+      <h2>{{ stats().accepted }}</h2>
     </div>
   </div>
 </div>

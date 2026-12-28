@@ -24,6 +24,10 @@
 
 /* ---------- Barre du haut ---------- */
 
+.company-space app-company-topbar {
+  display: contents;
+}
+
 .company-space .topbar {
   position: sticky;
   top: 0;
@@ -477,7 +481,8 @@
   padding: 9px 14px;
 }
 
-.company-space input[type='date'] {
+.company-space input[type='date'],
+.company-space input[type='datetime-local'] {
   width: 100%;
   border: 1.5px solid var(--line);
   border-radius: var(--r-md);
@@ -513,6 +518,10 @@
   font-size: 15px;
   font-weight: 600;
   cursor: pointer;
+}
+
+.company-space a.btn-light:hover {
+  text-decoration: none;
 }
 
 .company-space .btn-light:hover,

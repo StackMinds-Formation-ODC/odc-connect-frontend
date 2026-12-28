@@ -1,0 +1,29 @@
+<dialog #box aria-labelledby="applicantName" (cancel)="dismiss($event)">
+  <div class="head">
+    <div class="avatar" aria-hidden="true">{{ initials() }}</div>
+    <div class="identity">
+      <h2 id="applicantName">{{ application().participantName }}</h2>
+      <p>{{ application().offerTitle }}</p>
+    </div>
+    <button type="button" class="close" aria-label="Fermer" (click)="closed.emit()">
+      <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+    </button>
+  </div>
+
+  <dl>
+    <dt>Entreprise</dt>
+    <dd>{{ application().companyName }}</dd>
+    <dt>Type d'offre</dt>
+    <dd>{{ typeLabels[application().offerType] }}</dd>
+    <dt>Envoyée le</dt>
+    <dd>{{ date() }}</dd>
+    <dt>Statut</dt>
+    <dd>{{ statusLabels[application().status] }}</dd>
+    <dt>Téléphone</dt>
+    <dd>{{ application().phone }}</dd>
+    <dt>E-mail</dt>
+    <dd>{{ application().email }}</dd>
+    <dt>Motivation</dt>
+    <dd class="multiline">{{ application().coverLetter || 'Aucune lettre jointe' }}</dd>
+  </dl>
+</dialog>

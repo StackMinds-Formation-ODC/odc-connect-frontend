@@ -1,13 +1,6 @@
-import {
-  activeCompany,
-  adminToken,
-  bearer,
-  newOffer,
-  newParticipant,
-  publish,
-} from './support/api';
+import { adminToken, bearer, newParticipant } from './support/api';
 import { API } from './support/env';
-import { answerModal, expect, loginAdmin, loginParticipant, modal, test } from './support/fixtures';
+import { answerModal, expect, loginAdmin, modal, test } from './support/fixtures';
 
 /**
  * Manques constatés : chaque test décrit le comportement attendu et échoue aujourd'hui.
@@ -41,33 +34,6 @@ test.describe('Ce qui reste à faire', () => {
     });
     expect(login.status()).toBe(200);
   });
-
-  test('un participant postule à une offre', async ({ page, request }) => {
-    knownGap('Le bouton « Postuler » n’a aucune action');
-    const company = await activeCompany(request);
-    const offer = await newOffer(request, company.token);
-    await publish(request, offer.id);
-    const participant = await newParticipant(request);
-    await loginParticipant(page, participant.phone, participant.password);
-    await expect(page).toHaveURL('/participant');
-    await page.goto('/participant/offres');
-    await page
-      .locator('.offer-card')
-      .filter({ hasText: offer.title })
-      .getByRole('button', { name: 'Voir les détails' })
-      .click();
-    await page.getByRole('button', { name: 'Postuler à cette offre' }).click();
-    await expect(modal(page)).toContainText(/candidature|profil/i, { timeout: 3000 });
-  });
-
-  for (const section of ['Participants', 'Candidatures']) {
-    test(`administration : la rubrique « ${section} » a sa page`, async ({ page }) => {
-      knownGap('Le lien ramène au tableau de bord');
-      await loginAdmin(page);
-      await page.locator('.sidebar-nav').getByRole('link', { name: section }).click();
-      await expect(page).toHaveURL(`/admin/${section.toLowerCase()}`, { timeout: 3000 });
-    });
-  }
 
   test('administration : suspendre un participant depuis l’écran', async ({ page }) => {
     knownGap('L’API sait suspendre, aucun bouton ne le propose');

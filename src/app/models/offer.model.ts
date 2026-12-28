@@ -1,3 +1,5 @@
+import type { ApplicationStatus } from './application.model';
+
 /** Mêmes valeurs que OfferTypeEnum côté backend. */
 export type OfferType = 'CDD' | 'CDI' | 'STAGE' | 'FREELANCE';
 
@@ -11,6 +13,11 @@ export const OFFER_TYPE_LABELS: Record<OfferType, string> = {
 /** Affiche des offres qui n'ont pas la leur. */
 export const DEFAULT_POSTER = 'images/offers/default.svg';
 
+export interface SentApplication {
+  appliedAt: string;
+  status: ApplicationStatus;
+}
+
 export interface Offer {
   id: number;
   title: string;
@@ -22,6 +29,7 @@ export interface Offer {
   location: string;
   description: string;
   deadline: string;
+  application?: SentApplication | null;
   /** Adresse de l'affiche ; absente : DEFAULT_POSTER est affichée. */
   poster?: string;
   /** Affiche enregistrée dans l'API, à télécharger avec le jeton. */
@@ -61,6 +69,8 @@ export interface ApiOffer {
   companyName: string;
   posterUrl: string | null;
   skills: string[];
+  /** Offres publiées seulement : la candidature du participant connecté. */
+  application?: SentApplication | null;
 }
 
 /** Date du jour au format de l'API (AAAA-MM-JJ), à l'heure locale. */

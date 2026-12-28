@@ -9,7 +9,7 @@ E2E_SHOW_GAPS=1 npx playwright test known-gaps   # détail des manques connus
 ```
 
 Prérequis : Docker, Google Chrome, et le dépôt `odc-connect-backend` à côté de celui-ci.
-Les ports 14200 et 18080 doivent être libres.
+Les ports 14200 et 18090 doivent être libres.
 
 Les tests démarrent leur propre base (en mémoire, vide à chaque fois) et leur propre backend :
 les données de développement ne sont pas touchées. `E2E_KEEP=1` garde cet environnement après les tests.

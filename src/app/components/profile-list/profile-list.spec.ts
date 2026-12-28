@@ -23,7 +23,9 @@ describe('ProfileList', () => {
     );
     await fixture.whenStable();
     const http = TestBed.inject(HttpTestingController);
-    http.expectOne(url).flush(items);
+    http
+      .expectOne((request) => request.url === url)
+      .flush({ content: items, page: 0, size: 20, totalElements: items.length, totalPages: 1 });
     await fixture.whenStable();
     const element: HTMLElement = fixture.nativeElement;
     return { fixture, element, http };

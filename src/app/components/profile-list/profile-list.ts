@@ -2,13 +2,16 @@ import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, inject, input, output, signal } from '@angular/core';
 import { FormControl, FormRecord, ReactiveFormsModule } from '@angular/forms';
 import { ProfileField, ProfileItem, ProfileListConfig } from '../../data/profile-lists';
+import { PageResponse } from '../../models/page.model';
 import { API_URL } from '../../services/api';
+import { PagedList, pageParams } from '../../utils/paged-list';
+import { Pagination } from '../pagination/pagination';
 import { DialogService } from '../../services/dialog.service';
 
 /** Une liste du profil (compétences, expériences…) : affichage, ajout, modification, retrait. */
 @Component({
   selector: 'app-profile-list',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, Pagination],
   templateUrl: './profile-list.html',
   styleUrl: './profile-list.css',
 })
@@ -19,7 +22,10 @@ export class ProfileList implements OnInit {
   readonly config = input.required<ProfileListConfig>();
   readonly changed = output<void>();
 
-  protected readonly items = signal<ProfileItem[]>([]);
+  protected readonly list = new PagedList<ProfileItem>(
+    (page) => this.http.get<PageResponse<ProfileItem>>(this.url(), { params: pageParams(page) }),
+    (error) => this.dialog.apiError(error),
+  );
   /** Formulaire ouvert, `null` sinon. */
   protected readonly form = signal<FormRecord<FormControl<string>> | null>(null);
   protected readonly sending = signal(false);
@@ -29,7 +35,7 @@ export class ProfileList implements OnInit {
   private editedId: number | null = null;
 
   ngOnInit(): void {
-    this.load();
+    this.list.goTo(1);
   }
 
   protected open(item?: ProfileItem): void {
@@ -98,22 +104,17 @@ export class ProfileList implements OnInit {
   }
 
   private refresh(): void {
-    this.load();
+    this.list.reload();
     this.changed.emit();
-  }
-
-  private load(): void {
-    this.http.get<ProfileItem[]>(this.url()).subscribe({
-      next: (items) => this.items.set(items),
-      error: (error: HttpErrorResponse) => this.dialog.apiError(error),
-    });
   }
 
   private loadSuggestions(): void {
     const source = this.config().fields.find((field) => field.suggestions)?.suggestions;
     if (!source) return;
-    this.http.get<{ name: string }[]>(`${API_URL}${source}`).subscribe({
-      next: (list) => this.suggestions.set(list.map((entry) => entry.name)),
+    // Les 100 premières suffisent à suggérer ; la saisie reste libre.
+    const url = `${API_URL}${source}`;
+    this.http.get<PageResponse<{ name: string }>>(url, { params: { size: 100 } }).subscribe({
+      next: ({ content }) => this.suggestions.set(content.map((entry) => entry.name)),
       // Sans suggestions, la saisie reste libre.
       error: () => this.suggestions.set([]),
     });

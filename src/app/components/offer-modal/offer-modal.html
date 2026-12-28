@@ -43,10 +43,25 @@
     </div>
 
     <div class="offer-modal-footer">
-      <!-- Sans action dans la maquette : à brancher sur la candidature (US04). -->
-      <button type="button" class="offer-details-button">
-        Postuler à cette offre <i class="fas fa-paper-plane"></i>
-      </button>
+      @if (sent(); as application) {
+        <p class="application-sent">
+          <i class="fas fa-circle-check" aria-hidden="true"></i>
+          Candidature envoyée le {{ application.date }} · {{ statusLabels[application.status] }}
+        </p>
+      } @else {
+        <label class="cover-letter">
+          Lettre de motivation (facultative)
+          <textarea #letter rows="4" maxlength="5000"></textarea>
+        </label>
+        <button
+          type="button"
+          class="offer-details-button"
+          [disabled]="sending()"
+          (click)="apply(letter.value)"
+        >
+          Postuler à cette offre <i class="fas fa-paper-plane"></i>
+        </button>
+      }
     </div>
   </div>
 </div>

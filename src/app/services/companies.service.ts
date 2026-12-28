@@ -1,6 +1,8 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { Observable, tap } from 'rxjs';
+import { PageResponse } from '../models/page.model';
+import { pageParams } from '../utils/paged-list';
 import { API_URL } from './api';
 
 export interface Company {
@@ -14,6 +16,7 @@ export interface Company {
   status: 'PENDING' | 'APPROVED' | 'REJECTED' | 'SUSPENDED';
   mustChangePassword: boolean;
   freelanceAllowed: boolean;
+  createdAt: string;
 }
 
 export interface NewCompany {
@@ -38,12 +41,20 @@ const ME = `${API_URL}/recruiters/me`;
 export class CompaniesService {
   private readonly http = inject(HttpClient);
 
-  list(): Observable<Company[]> {
-    return this.http.get<Company[]>(`${API_URL}/recruiters`);
+  list(page: number): Observable<PageResponse<Company>> {
+    return this.http.get<PageResponse<Company>>(`${API_URL}/recruiters`, {
+      params: pageParams(page),
+    });
   }
 
   create(company: NewCompany): Observable<Company> {
     return this.http.post<Company>(`${API_URL}/recruiters`, company);
+  }
+
+  /** Révoque (`false`) ou rétablit (`true`) l'accès d'une entreprise. */
+  setAccess(id: number, allowed: boolean): Observable<unknown> {
+    const status: Company['status'] = allowed ? 'APPROVED' : 'SUSPENDED';
+    return this.http.patch(`${API_URL}/admins/users/${id}/status`, { status });
   }
 
   private readonly current = signal<Company | null>(null);

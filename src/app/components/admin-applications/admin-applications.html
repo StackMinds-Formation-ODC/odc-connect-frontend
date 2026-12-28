@@ -1,0 +1,84 @@
+<section class="content-card">
+  <div class="section-heading">
+    <div>
+      <h2>Candidatures</h2>
+      <p>{{ list.total() }} candidature{{ list.total() > 1 ? 's' : '' }}</p>
+    </div>
+  </div>
+
+  <div class="table-toolbar">
+    <div class="search-box">
+      <i class="fa-solid fa-magnifying-glass"></i>
+      <input
+        #q
+        type="search"
+        aria-label="Rechercher une candidature"
+        placeholder="Candidat, offre ou entreprise..."
+        (input)="find(q.value)"
+      />
+    </div>
+    <select #s aria-label="Filtrer par statut" (change)="filter(s.value)">
+      <option value="">Tous les statuts</option>
+      @for (status of statuses; track status) {
+        <option [value]="status">{{ statusLabels[status] }}</option>
+      }
+    </select>
+  </div>
+
+  <div class="table-container">
+    <table>
+      <thead>
+        <tr>
+          <th>Candidat</th>
+          <th>Offre</th>
+          <th>Entreprise</th>
+          <th>Date</th>
+          <th>Statut</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (a of list.items(); track a.id) {
+          <tr>
+            <td>
+              <span class="participant-name">{{ a.participantName }}</span>
+            </td>
+            <td>{{ a.offerTitle }}</td>
+            <td>{{ a.companyName }}</td>
+            <td>{{ date(a.appliedAt) }}</td>
+            <td>
+              <span class="status" [class]="statusClasses[a.status]">{{
+                statusLabels[a.status]
+              }}</span>
+            </td>
+            <td>
+              <div class="action-buttons">
+                <button type="button" class="action-btn detail-btn" (click)="selected.set(a)">
+                  <i class="fa-solid fa-eye"></i> Détail
+                </button>
+              </div>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  @if (list.loaded() && !list.items().length) {
+    <div class="empty-state">
+      <i class="fa-solid fa-folder-open"></i>
+      <p>Aucune candidature.</p>
+    </div>
+  }
+
+  <app-pagination
+    label="Pagination des candidatures"
+    [page]="list.page()"
+    [totalPages]="list.totalPages()"
+    (pageChange)="list.goTo($event)"
+  />
+</section>
+
+@if (selected(); as application) {
+  <app-application-modal [application]="application" (closed)="selected.set(null)" />
+}

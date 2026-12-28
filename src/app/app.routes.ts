@@ -70,11 +70,26 @@ export const routes: Routes = [
       import('./components/admin-dashboard/admin-dashboard').then((m) => m.AdminDashboard),
   },
   {
+    path: 'admin/candidatures',
+    title: 'Candidatures | ODC Connect',
+    canActivate: [adminGuard],
+    data: { section: 'applications' },
+    loadComponent: () =>
+      import('./components/admin-dashboard/admin-dashboard').then((m) => m.AdminDashboard),
+  },
+  {
     path: 'entreprise',
     title: 'Espace entreprise | ODC Connect',
     canActivate: [companyGuard],
     loadComponent: () =>
       import('./components/company-space/company-space').then((m) => m.CompanySpace),
+  },
+  {
+    path: 'entreprise/candidatures/:id',
+    title: 'Candidature | ODC Connect',
+    canActivate: [companyGuard],
+    loadComponent: () =>
+      import('./components/candidate-page/candidate-page').then((m) => m.CandidatePage),
   },
   {
     path: '',

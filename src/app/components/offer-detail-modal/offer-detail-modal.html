@@ -1,0 +1,34 @@
+<dialog #box aria-labelledby="offerTitle" (cancel)="dismiss($event)">
+  <div class="head">
+    <div class="identity">
+      <h2 id="offerTitle">{{ offer().title }}</h2>
+      <p>{{ offer().companyName }}</p>
+    </div>
+    <button type="button" class="close" aria-label="Fermer" (click)="closed.emit()">
+      <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+    </button>
+  </div>
+
+  <img class="poster" [appApiImage]="poster()" [fallback]="defaultPoster" alt="Affiche" />
+
+  <dl>
+    <dt>Statut</dt>
+    <dd>{{ status() }}</dd>
+    @if (offer().status === 'REJECTED') {
+      <dt>Motif du refus</dt>
+      <dd class="multiline">{{ offer().moderationComment }}</dd>
+    }
+    <dt>Type d'offre</dt>
+    <dd>{{ typeLabels[offer().type] }}</dd>
+    <dt>Présence</dt>
+    <dd>{{ presenceLabels[offer().presenceType] }}</dd>
+    <dt>Ville</dt>
+    <dd>{{ offer().city }}</dd>
+    <dt>Date limite</dt>
+    <dd>{{ deadline() }}</dd>
+    <dt>Compétences</dt>
+    <dd>{{ offer().skills.join(', ') || 'aucune' }}</dd>
+    <dt>Description</dt>
+    <dd class="multiline">{{ offer().description }}</dd>
+  </dl>
+</dialog>

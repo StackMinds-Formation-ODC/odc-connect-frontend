@@ -1,0 +1,65 @@
+<dialog #box aria-labelledby="myApplicationTitle" (cancel)="dismiss($event)">
+  <div class="head">
+    <div class="identity">
+      <h2 id="myApplicationTitle">{{ application().offerTitle }}</h2>
+      <p>{{ application().companyName }} · {{ typeLabels[application().offerType] }}</p>
+    </div>
+    <button type="button" class="close" aria-label="Fermer" (click)="closed.emit()">
+      <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+    </button>
+  </div>
+
+  @if (meeting(); as meeting) {
+    <h3>Convocation à un entretien</h3>
+    <dl>
+      <dt>Date</dt>
+      <dd>{{ meeting.date }}</dd>
+      <dt>Lieu</dt>
+      <dd>{{ meeting.location }}</dd>
+      @if (meeting.message) {
+        <dt>Message</dt>
+        <dd class="multiline">{{ meeting.message }}</dd>
+      }
+    </dl>
+  }
+
+  <h3>Ma candidature</h3>
+  <dl>
+    <dt>Statut</dt>
+    <dd>
+      <span class="status" [attr.data-status]="status()">{{ statusLabels[status()] }}</span>
+    </dd>
+    <dt>Envoyée le</dt>
+    <dd>{{ date() }}</dd>
+    @if (detail(); as detail) {
+      <dt>Lettre de motivation</dt>
+      <dd class="multiline">{{ detail.application.coverLetter || 'aucune' }}</dd>
+    }
+  </dl>
+
+  <h3>L'offre</h3>
+  @if (offer(); as offer) {
+    <img class="poster" [appApiImage]="offer.poster" [fallback]="defaultPoster" alt="Affiche" />
+    <dl>
+      <dt>Présence</dt>
+      <dd>{{ presenceLabels[offer.presenceType] }}</dd>
+      <dt>Ville</dt>
+      <dd>{{ offer.city }}</dd>
+      <dt>Date limite</dt>
+      <dd>{{ offer.deadline }}{{ offer.expired ? ' (offre expirée)' : '' }}</dd>
+      <dt>Compétences</dt>
+      <dd>{{ offer.skills.join(', ') || 'aucune' }}</dd>
+      <dt>Description</dt>
+      <dd class="multiline">{{ offer.description }}</dd>
+    </dl>
+  } @else if (failed()) {
+    <p class="notice" role="alert">Impossible de charger le détail. Réessayez plus tard.</p>
+  } @else if (detail()) {
+    <p class="notice">
+      Cette offre est en cours de révision ou a été retirée : son détail n'est pas disponible pour
+      le moment.
+    </p>
+  } @else {
+    <p class="notice" role="status">Chargement…</p>
+  }
+</dialog>

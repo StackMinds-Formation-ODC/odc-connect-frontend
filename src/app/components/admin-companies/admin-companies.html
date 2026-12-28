@@ -33,7 +33,7 @@
   <div class="section-heading">
     <div>
       <h2>Entreprises</h2>
-      <p>{{ companies().length }} compte{{ companies().length > 1 ? 's' : '' }}</p>
+      <p>{{ list.total() }} compte{{ list.total() > 1 ? 's' : '' }}</p>
     </div>
   </div>
 
@@ -45,10 +45,11 @@
           <th>E-mail</th>
           <th>Téléphone</th>
           <th>Mot de passe</th>
+          <th>Actions</th>
         </tr>
       </thead>
       <tbody>
-        @for (c of companies(); track c.id) {
+        @for (c of list.items(); track c.id) {
           <tr>
             <td>
               <span class="participant-name">{{ c.companyName }}</span>
@@ -60,9 +61,36 @@
                 {{ c.mustChangePassword ? 'Par défaut' : 'Personnalisé' }}
               </span>
             </td>
+            <td>
+              <div class="action-buttons">
+                <button type="button" class="action-btn detail-btn" (click)="selected.set(c)">
+                  <i class="fa-solid fa-eye"></i> Détail
+                </button>
+                @if (c.status === 'APPROVED') {
+                  <button type="button" class="action-btn revoke-btn" (click)="revoke(c)">
+                    <i class="fa-solid fa-ban"></i> Révoquer
+                  </button>
+                } @else {
+                  <button type="button" class="action-btn restore-btn" (click)="restore(c)">
+                    <i class="fa-solid fa-rotate-left"></i> Rétablir
+                  </button>
+                }
+              </div>
+            </td>
           </tr>
         }
       </tbody>
     </table>
   </div>
+
+  <app-pagination
+    label="Pagination des entreprises"
+    [page]="list.page()"
+    [totalPages]="list.totalPages()"
+    (pageChange)="list.goTo($event)"
+  />
 </section>
+
+@if (selected(); as company) {
+  <app-company-modal [company]="company" (closed)="selected.set(null)" />
+}

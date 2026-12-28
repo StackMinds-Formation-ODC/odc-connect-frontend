@@ -6,6 +6,14 @@ import { DialogService } from '../../services/dialog.service';
 import { COMPANY_OFFERS } from '../../services/offers-api.service';
 import { CompanyOffers } from './company-offers';
 
+const page = (content: object[]) => ({
+  content,
+  page: 0,
+  size: 20,
+  totalElements: content.length,
+  totalPages: 1,
+});
+
 describe('CompanyOffers', () => {
   const setup = async () => {
     TestBed.configureTestingModule({
@@ -14,11 +22,18 @@ describe('CompanyOffers', () => {
     const fixture = TestBed.createComponent(CompanyOffers);
     await fixture.whenStable();
     const http = TestBed.inject(HttpTestingController);
-    http.expectOne(COMPANY_OFFERS).flush([]);
-    http.expectOne(`${API_URL}/skills`).flush([
-      { name: 'Java', category: 'Développement' },
-      { name: 'Saisie libre', category: null },
-    ]);
+    http.expectOne((request) => request.url === COMPANY_OFFERS).flush(page([]));
+    http
+      .expectOne(`${COMPANY_OFFERS}/stats`)
+      .flush({ total: 0, published: 0, pending: 0, rejected: 0 });
+    http
+      .expectOne((request) => request.url === `${API_URL}/skills`)
+      .flush(
+        page([
+          { name: 'Java', category: 'Développement' },
+          { name: 'Saisie libre', category: null },
+        ]),
+      );
     await fixture.whenStable();
     const element: HTMLElement = fixture.nativeElement;
     element.querySelector<HTMLButtonElement>('.btn-primary')!.click();

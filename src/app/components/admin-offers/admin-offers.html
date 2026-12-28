@@ -12,15 +12,15 @@
 
   <div class="table-toolbar">
     <select #s aria-label="Filtrer par statut" (change)="filter(s.value)">
+      <option value="all">Toutes</option>
       <option value="PENDING_MODERATION">En attente de validation</option>
       <option value="PUBLISHED">Publiées</option>
       <option value="REJECTED">Refusées</option>
       <option value="EXPIRED">Expirées</option>
-      <option value="all">Toutes</option>
     </select>
   </div>
 
-  @for (offer of filtered(); track offer.id) {
+  @for (offer of list.items(); track offer.id) {
     <article class="moderation">
       <img [appApiImage]="posterOf(offer)" [fallback]="defaultPoster" alt="Affiche" />
       <div>
@@ -38,16 +38,24 @@
         @if (offer.status === 'REJECTED') {
           <p>Motif du refus : {{ offer.moderationComment }}</p>
         }
-        @if (offer.status === 'PENDING_MODERATION') {
-          <div class="action-buttons">
+        <div class="action-buttons">
+          <button type="button" class="action-btn detail-btn" (click)="selected.set(offer)">
+            <i class="fa-solid fa-eye"></i> Détail
+          </button>
+          @if (offer.status === 'PENDING_MODERATION') {
             <button type="button" class="action-btn approve-btn" (click)="publish(offer)">
               <i class="fa-solid fa-check"></i> Publier
             </button>
             <button type="button" class="action-btn reject-btn" (click)="reject(offer)">
               <i class="fa-solid fa-xmark"></i> Refuser
             </button>
-          </div>
-        }
+          }
+          @if (statusOf(offer) === 'PUBLISHED') {
+            <button type="button" class="action-btn reject-btn" (click)="unpublish(offer)">
+              <i class="fa-solid fa-eye-slash"></i> Annuler la publication
+            </button>
+          }
+        </div>
       </div>
     </article>
   } @empty {
@@ -56,4 +64,15 @@
       <p>Aucune offre dans cette liste.</p>
     </div>
   }
+
+  <app-pagination
+    label="Pagination des offres"
+    [page]="list.page()"
+    [totalPages]="list.totalPages()"
+    (pageChange)="list.goTo($event)"
+  />
 </section>
+
+@if (selected(); as offer) {
+  <app-offer-detail-modal [offer]="offer" (closed)="selected.set(null)" />
+}

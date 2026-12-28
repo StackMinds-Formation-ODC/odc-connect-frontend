@@ -4,13 +4,13 @@
     <div class="list-heading">
       <h2>
         {{ config().title }}
-        @if (items().length) {
-          <span class="count">{{ items().length }}</span>
+        @if (list.total()) {
+          <span class="count">{{ list.total() }}</span>
         }
       </h2>
       <p>{{ config().hint }}</p>
     </div>
-    @if (!form() && items().length) {
+    @if (!form() && list.total()) {
       <button type="button" class="add-button add-item" (click)="open()">
         <i class="fas fa-plus" aria-hidden="true"></i> {{ config().addLabel }}
       </button>
@@ -75,9 +75,9 @@
     </form>
   }
 
-  @if (items().length) {
+  @if (list.items().length) {
     <div class="items" [class]="config().layout">
-      @for (item of items(); track item.id) {
+      @for (item of list.items(); track item.id) {
         @let view = config().view(item);
         <article class="profile-item">
           <div class="item-top">
@@ -131,11 +131,18 @@
         </article>
       }
     </div>
-  } @else if (!form()) {
+  } @else if (list.loaded() && !form()) {
     <button type="button" class="list-empty add-item" (click)="open()">
       <span class="empty-plus" aria-hidden="true"><i class="fas fa-plus"></i></span>
       <strong>{{ config().addLabel }}</strong>
       <span>{{ config().empty }}</span>
     </button>
   }
+
+  <app-pagination
+    [label]="'Pagination : ' + config().title"
+    [page]="list.page()"
+    [totalPages]="list.totalPages()"
+    (pageChange)="list.goTo($event)"
+  />
 </section>

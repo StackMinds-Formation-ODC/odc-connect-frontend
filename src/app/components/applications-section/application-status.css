@@ -1,0 +1,28 @@
+.status {
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--warning-bg);
+  color: var(--warning);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.status[data-status='VIEWED'] {
+  background: var(--sand);
+  color: var(--ink);
+}
+
+.status[data-status='SHORTLISTED'] {
+  background: var(--info-bg);
+  color: var(--info);
+}
+
+.status[data-status='APPROVED'] {
+  background: var(--success-bg);
+  color: var(--success);
+}
+
+.status[data-status='REJECTED'] {
+  background: var(--danger-bg);
+  color: var(--danger);
+}

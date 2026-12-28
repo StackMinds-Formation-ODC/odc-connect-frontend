@@ -13,13 +13,15 @@ export const authInterceptor: HttpInterceptorFn = (request, next) => {
   if (!token || !request.url.startsWith(API_URL) || request.url.endsWith('/auth/login')) {
     return next(request);
   }
+  // Lu avant l'envoi : quand plusieurs requêtes sont refusées, la première ferme déjà la session.
+  const role = session.role;
   return next(request.clone({ setHeaders: { Authorization: `Bearer ${token}` } })).pipe(
     catchError((error: HttpErrorResponse) => {
       if (error.status === 401) {
         const loginUrl =
-          session.role === 'ADMIN'
+          role === 'ADMIN'
             ? '/admin/connexion'
-            : session.role === 'RECRUITER'
+            : role === 'RECRUITER'
               ? '/entreprise/connexion'
               : '/connexion';
         session.logout();

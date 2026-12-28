@@ -14,11 +14,11 @@
         type="search"
         aria-label="Rechercher une offre"
         placeholder="Rechercher un emploi, un stage..."
-        (input)="search.set(q.value)"
+        (input)="find(q.value)"
       />
     </div>
 
-    <select #t aria-label="Filtrer par type" (change)="type.set(t.value)">
+    <select #t aria-label="Filtrer par type" (change)="filterType(t.value)">
       <option value="">Tous les types</option>
       <option value="CDD">CDD</option>
       <option value="CDI">CDI</option>
@@ -26,8 +26,8 @@
       <option value="FREELANCE">Freelance</option>
     </select>
 
-    @if (hasDomains()) {
-      <select #d aria-label="Filtrer par domaine" (change)="domain.set(d.value)">
+    @if (isDemo) {
+      <select #d aria-label="Filtrer par domaine" (change)="filterDomain(d.value)">
         <option value="">Tous les domaines</option>
         <option value="Informatique">Informatique</option>
         <option value="Communication">Communication</option>
@@ -38,7 +38,7 @@
   </div>
 
   <div class="offers-grid">
-    @for (offer of filtered(); track offer.id) {
+    @for (offer of list.items(); track offer.id) {
       <article class="offer-card">
         <div class="offer-poster">
           <img
@@ -51,6 +51,11 @@
         </div>
         <h3>{{ typeLabels[offer.type] }} - {{ offer.title }}</h3>
         <p class="offer-company">{{ offer.company }}</p>
+        @if (offer.application) {
+          <p class="offer-applied">
+            <i class="fas fa-circle-check" aria-hidden="true"></i> Candidature envoyée
+          </p>
+        }
         <div class="offer-meta">
           <span><i class="fas fa-map-marker-alt"></i> {{ offer.location }}</span>
           @if (offer.domain) {
@@ -64,7 +69,7 @@
           <span class="offer-deadline"
             ><i class="fas fa-calendar-alt"></i> Date limite : {{ offer.deadline }}</span
           >
-          <button type="button" class="offer-details-button" (click)="selected.set(offer)">
+          <button type="button" class="offer-details-button" (click)="open(offer)">
             Voir les détails <i class="fas fa-arrow-right"></i>
           </button>
         </div>
@@ -72,13 +77,13 @@
     }
   </div>
 
-  @if (failed()) {
+  @if (list.failed()) {
     <div class="empty-state">
       <i class="fas fa-triangle-exclamation"></i>
       <h3>Impossible de charger les offres</h3>
       <p>Réessayez plus tard.</p>
     </div>
-  } @else if (!filtered().length) {
+  } @else if (list.loaded() && !list.items().length) {
     <div class="empty-state" id="noOffersMessage">
       <i class="fas fa-briefcase"></i>
       <h3>Aucune offre trouvée</h3>
@@ -86,7 +91,14 @@
     </div>
   }
 
+  <app-pagination
+    label="Pagination des offres"
+    [page]="list.page()"
+    [totalPages]="list.totalPages()"
+    (pageChange)="list.goTo($event)"
+  />
+
   @if (selected(); as offer) {
-    <app-offer-modal [offer]="offer" (closed)="selected.set(null)" />
+    <app-offer-modal [offer]="offer" (closed)="open(null)" />
   }
 </section>

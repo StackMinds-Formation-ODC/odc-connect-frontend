@@ -1,0 +1,60 @@
+<dialog #box aria-labelledby="participantName" (cancel)="dismiss($event)">
+  <div class="head">
+    <div class="avatar" aria-hidden="true">{{ initials() }}</div>
+    <div class="identity">
+      <h2 id="participantName">{{ participant().firstName }} {{ participant().lastName }}</h2>
+      @if (participant().job) {
+        <p>{{ participant().job }}</p>
+      }
+      @if (participant().status !== 'approved') {
+        <p class="revoked">Accès révoqué</p>
+      }
+    </div>
+    <button type="button" class="close" aria-label="Fermer" (click)="closed.emit()">
+      <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+    </button>
+  </div>
+
+  <dl>
+    <dt>Téléphone</dt>
+    <dd>{{ participant().phone }}</dd>
+    <dt>E-mail</dt>
+    <dd>{{ participant().email }}</dd>
+    @if (participant().whatsappPhone) {
+      <dt>WhatsApp</dt>
+      <dd>{{ participant().whatsappPhone }}</dd>
+    }
+    <dt>Matricule ODC</dt>
+    <dd>{{ participant().odcRegistrationNumber || 'Non renseigné' }}</dd>
+    <dt>Inscription</dt>
+    <dd>{{ participant().date }}</dd>
+    <dt>Ville</dt>
+    <dd>{{ participant().city || 'Non renseignée' }}</dd>
+    <dt>Profil complété</dt>
+    <dd>{{ participant().completion }} %</dd>
+    @if (participant().bio) {
+      <dt>Présentation</dt>
+      <dd class="multiline">{{ participant().bio }}</dd>
+    }
+    @if (interests()) {
+      <dt>Centres d'intérêt</dt>
+      <dd>{{ interests() }}</dd>
+    }
+    @if (participant().githubUrl) {
+      <dt>GitHub</dt>
+      <dd>
+        <a [href]="participant().githubUrl" target="_blank" rel="noopener noreferrer">{{
+          participant().githubUrl
+        }}</a>
+      </dd>
+    }
+    @if (participant().linkedinUrl) {
+      <dt>LinkedIn</dt>
+      <dd>
+        <a [href]="participant().linkedinUrl" target="_blank" rel="noopener noreferrer">{{
+          participant().linkedinUrl
+        }}</a>
+      </dd>
+    }
+  </dl>
+</dialog>
