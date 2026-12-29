@@ -12,7 +12,6 @@ describe('ParticipantModal', () => {
       date: '04/09/2026',
       status: 'suspended',
       email: 'awa@example.invalid',
-      odcRegistrationNumber: null,
       job: null,
       city: null,
       bio: null,

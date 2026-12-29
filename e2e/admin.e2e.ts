@@ -14,6 +14,21 @@ test.describe('Administration des participants', () => {
     await expect(rows).toContainText('Mariam');
   });
 
+  test('importe des numéros dans le vivier depuis le modèle Excel', async ({ page }) => {
+    await loginAdmin(page);
+    await page.getByRole('button', { name: 'Importer Excel' }).click();
+    const modal = page.getByRole('dialog', { name: 'Importer des numéros' });
+    const download = page.waitForEvent('download');
+    await modal.getByRole('button', { name: 'Télécharger le modèle' }).click();
+    const template = await download;
+    expect(template.suggestedFilename()).toBe('modele-vivier.xlsx');
+
+    // Le modèle est vierge : son aller-retour n'ajoute rien à la base partagée par les tests.
+    await modal.getByLabel('Fichier à importer').setInputFiles(await template.path());
+    await modal.getByRole('button', { name: 'Importer', exact: true }).click();
+    await expect(modal.getByRole('status')).toContainText('Numéros ajoutés : 0.');
+  });
+
   test('modifie son compte depuis son nom en haut à droite', async ({ page }) => {
     await loginAdmin(page);
     await expect(page.locator('.sidebar')).not.toContainText('Administrateur');
@@ -29,6 +44,20 @@ test.describe('Administration des participants', () => {
 
     await page.reload();
     await expect(me).toContainText('Awa Sana');
+  });
+
+  test('statistiques et à propos, depuis le menu', async ({ page }) => {
+    await loginAdmin(page);
+    await page.getByRole('link', { name: 'Statistiques' }).click();
+    await expect(page.getByRole('heading', { name: 'Vivier et inscriptions' })).toBeVisible();
+    const download = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Exporter en CSV' }).click();
+    expect((await download).suggestedFilename()).toMatch(/^bilan-odc-connect-.*\.csv$/);
+
+    await page.getByRole('link', { name: 'À propos' }).click();
+    await expect(page.getByRole('heading', { name: 'Règles de la plateforme' })).toBeVisible();
+    await expect(page.getByText(/^Interface : \d+\.\d+\.\d+/)).toBeVisible();
+    await expect(page.getByText(/^Serveur : \d+\.\d+\.\d+/)).toBeVisible();
   });
 
   test('révoque puis rétablit un accès', async ({ page }) => {

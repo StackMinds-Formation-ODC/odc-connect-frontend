@@ -276,6 +276,10 @@ body {
   color: var(--muted);
 }
 
+.stat-card .action-btn {
+  margin-top: 12px;
+}
+
 /* La carte « En attente » est mise en avant : c'est l'action prioritaire */
 .stat-card:nth-child(2) {
   background: var(--orange-soft);
@@ -512,12 +516,6 @@ tbody tr:last-child td {
 
 /* ---------- Responsive ---------- */
 
-@media (min-width: 1101px) {
-  .stats-grid.three {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
 @media (max-width: 1100px) {
   .stats-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -618,5 +616,29 @@ tbody tr:last-child td {
 
   .admin-layout .topbar p {
     display: none;
+  }
+}
+
+/* Impression (bilan des statistiques) : la page seule, sans menu ni bandeau. */
+@media print {
+  .sidebar,
+  .topbar {
+    display: none;
+  }
+
+  .admin-layout {
+    display: block;
+    min-height: 0;
+  }
+
+  .main-content,
+  .dashboard-content {
+    margin: 0;
+    padding: 0;
+    background: #fff;
+  }
+
+  .admin-layout {
+    background: #fff;
   }
 }

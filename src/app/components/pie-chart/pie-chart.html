@@ -1,0 +1,51 @@
+@if (total()) {
+  <div class="pie" [class.half]="shape() === 'half'">
+    <div class="drawing">
+      <svg [attr.viewBox]="shape() === 'half' ? '0 0 100 52' : '0 0 100 100'" aria-hidden="true">
+        <!-- Départ à midi ; à 9 heures pour le demi-anneau. -->
+        <g [attr.transform]="'rotate(' + (shape() === 'half' ? 180 : -90) + ' 50 50)'">
+          @for (arc of arcs(); track arc.index) {
+            <circle
+              cx="50"
+              cy="50"
+              pathLength="100"
+              [attr.r]="stroke().r"
+              [attr.stroke]="arc.color"
+              [attr.stroke-width]="stroke().width"
+              [attr.stroke-dasharray]="arc.dash"
+              [attr.stroke-dashoffset]="arc.offset"
+              [class.dim]="active() !== null && active() !== arc.index"
+              (mouseenter)="active.set(arc.index)"
+              (mouseleave)="active.set(null)"
+            >
+              <svg:title>{{ arc.title }}</svg:title>
+            </circle>
+          }
+        </g>
+      </svg>
+      @if (figure()) {
+        <p class="center">
+          <strong>{{ figure() }}</strong>
+          <small>{{ caption() }}</small>
+        </p>
+      }
+    </div>
+
+    <ul>
+      @for (item of items(); track $index) {
+        <li
+          [class.active]="active() === $index"
+          (mouseenter)="active.set($index)"
+          (mouseleave)="active.set(null)"
+        >
+          <span class="swatch" [style.background]="item.color" aria-hidden="true"></span>
+          <span class="label">{{ item.label }}</span>
+          <strong>{{ item.value }}</strong>
+          <small>{{ share(item.value) }}</small>
+        </li>
+      }
+    </ul>
+  </div>
+} @else {
+  <p class="empty">{{ empty() }}</p>
+}

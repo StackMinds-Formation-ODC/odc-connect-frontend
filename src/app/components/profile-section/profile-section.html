@@ -47,11 +47,6 @@
 
     @if (!editing()) {
       <div class="profile-details">
-        @if (a.odcRegistrationNumber) {
-          <div>
-            <span>Matricule ODC</span><strong>{{ a.odcRegistrationNumber }}</strong>
-          </div>
-        }
         <div>
           <span>Téléphone</span><strong>{{ a.phone || 'Non renseigné' }}</strong>
         </div>
@@ -194,6 +189,10 @@
             <textarea id="editBio" formControlName="bio" rows="4" maxlength="2000"></textarea>
           </div>
         </div>
+
+        @if (completion() < 100) {
+          <app-privacy-notice [(accepted)]="consent" />
+        }
 
         <div class="profile-form-actions">
           <button type="submit" class="save-profile-button" [disabled]="sending()">

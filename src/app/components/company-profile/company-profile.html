@@ -56,6 +56,10 @@
           <input type="text" formControlName="website" maxlength="255" placeholder="https://" />
         </label>
       </div>
+      @if (incomplete()) {
+        <app-privacy-notice [(accepted)]="consent" />
+      }
+
       <button type="submit" class="btn-dark full" [disabled]="saving()">Enregistrer</button>
     </form>
   </section>
@@ -83,4 +87,6 @@
       <button type="submit" class="btn-dark full">Changer mon mot de passe</button>
     </form>
   </details>
+
+  <app-account-closure />
 }

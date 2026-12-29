@@ -1,12 +1,13 @@
 import { Component, inject } from '@angular/core';
 import { ApplicationsService } from '../../services/applications.service';
+import { AccountClosure } from '../account-closure/account-closure';
 import { OffersService } from '../../services/offers.service';
 import { ParticipantProfileService } from '../../services/participant-profile.service';
 import { ProfileSection } from '../profile-section/profile-section';
 
 @Component({
   selector: 'app-participant-home',
-  imports: [ProfileSection],
+  imports: [AccountClosure, ProfileSection],
   templateUrl: './participant-home.html',
 })
 export class ParticipantHome {

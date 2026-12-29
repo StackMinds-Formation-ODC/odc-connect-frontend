@@ -8,12 +8,13 @@ import { compressPhoto } from '../../utils/compress-photo';
 import { completionMessage, profileCompletion } from '../../utils/profile-completion';
 import { ProfileList } from '../profile-list/profile-list';
 import { DialogService } from '../../services/dialog.service';
+import { CONSENT_REQUIRED, PrivacyNotice } from '../privacy-notice/privacy-notice';
 
 const MAX_FILE_BYTES = 5 * 1024 * 1024;
 
 @Component({
   selector: 'app-profile-section',
-  imports: [ReactiveFormsModule, ProfileList],
+  imports: [PrivacyNotice, ReactiveFormsModule, ProfileList],
   templateUrl: './profile-section.html',
   styleUrl: './profile-section.css',
   encapsulation: ViewEncapsulation.None,
@@ -35,6 +36,7 @@ export class ProfileSection {
   });
   protected readonly editing = signal(false);
   protected readonly sending = signal(false);
+  protected readonly consent = signal(false);
   protected readonly completion = computed(() => {
     const account = this.account();
     return account ? (account.completion ?? profileCompletion(account)) : 0;
@@ -79,6 +81,7 @@ export class ProfileSection {
     if (!account) return;
     this.form.reset();
     this.form.patchValue(account);
+    this.consent.set(false);
     this.editing.set(true);
   }
 
@@ -90,6 +93,10 @@ export class ProfileSection {
     const values = this.form.getRawValue();
     if (!values.firstName.trim() || !values.lastName.trim() || !values.email.trim()) {
       this.dialog.warning('Le prénom, le nom et l’adresse e-mail sont obligatoires.');
+      return;
+    }
+    if (this.completion() < 100 && !this.consent()) {
+      this.dialog.warning(CONSENT_REQUIRED);
       return;
     }
     this.sending.set(true);

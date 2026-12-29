@@ -6,11 +6,12 @@ import { AccountStore } from '../../services/account-store.service';
 import { AuthService } from '../../services/auth.service';
 import { RegistrationService, apiMessage } from '../../services/registration.service';
 import { DialogService } from '../../services/dialog.service';
+import { CONSENT_REQUIRED, PrivacyNotice } from '../privacy-notice/privacy-notice';
 
 /** Étape 3 : les informations du participant, une fois son numéro vérifié. */
 @Component({
   selector: 'app-register-profile',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [PrivacyNotice, ReactiveFormsModule, RouterLink],
   templateUrl: './register-profile.html',
 })
 export class RegisterProfile {
@@ -24,6 +25,7 @@ export class RegisterProfile {
   protected readonly showPassword = signal(false);
   protected readonly sending = signal(false);
   protected readonly done = signal(false);
+  protected readonly consent = signal(false);
   protected readonly form = inject(NonNullableFormBuilder).group({
     firstName: '',
     lastName: '',
@@ -42,7 +44,7 @@ export class RegisterProfile {
       email: raw.email.trim(),
       bio: raw.bio.trim(),
     };
-    const problem = this.check(details, confirmation);
+    const problem = this.check(details, confirmation) || (this.consent() ? '' : CONSENT_REQUIRED);
     if (problem) {
       this.dialog.warning(problem);
       return;

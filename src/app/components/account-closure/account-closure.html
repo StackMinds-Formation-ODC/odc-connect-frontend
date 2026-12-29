@@ -1,0 +1,33 @@
+@if (role) {
+  <details>
+    <summary><i class="fa-solid fa-user-slash" aria-hidden="true"></i> Résilier mon compte</summary>
+
+    <p>
+      Vous ne pourrez plus vous connecter à ce compte.
+      @if (role === 'RECRUITER') {
+        Vos offres ne seront plus visibles des participants.
+      } @else {
+        Votre profil et vos candidatures ne seront plus visibles des entreprises.
+      }
+    </p>
+    <p>
+      Vos informations ne sont pas supprimées : elles restent enregistrées.
+      @if (role === 'RECRUITER') {
+        Pour ouvrir un nouveau compte, contactez ODC.
+      } @else {
+        Vous pourrez créer un nouveau compte avec le même numéro.
+      }
+    </p>
+
+    <form (submit)="$event.preventDefault(); close()">
+      <label for="closurePassword">Mot de passe</label>
+      <input
+        type="password"
+        id="closurePassword"
+        [formControl]="password"
+        autocomplete="current-password"
+      />
+      <button type="submit" [disabled]="sending()">Résilier mon compte</button>
+    </form>
+  </details>
+}

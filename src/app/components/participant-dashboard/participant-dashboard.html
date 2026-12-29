@@ -44,6 +44,14 @@
         (click)="menuOpen.set(false)"
         ><i class="fas fa-file-alt"></i> Mes candidatures</a
       >
+      <a
+        routerLink="/participant/contact"
+        routerLinkActive="active"
+        ariaCurrentWhenActive="page"
+        class="nav-link"
+        (click)="menuOpen.set(false)"
+        ><i class="fas fa-envelope"></i> Contact</a
+      >
     </nav>
 
     <button type="button" class="logout-button" (click)="logout()">
@@ -71,13 +79,6 @@
       <div>
         <h2>Mon espace participant</h2>
         <p>Bienvenue sur ODC Connect</p>
-      </div>
-      <div class="topbar-avatar">
-        @if (account()?.profilePhoto; as photo) {
-          <img [src]="photo" alt="Photo de profil" />
-        } @else {
-          {{ initials() }}
-        }
       </div>
     </header>
 

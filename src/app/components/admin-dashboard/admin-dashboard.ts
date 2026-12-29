@@ -6,11 +6,15 @@ import { AdminAccountService } from '../../services/admin-account.service';
 import { ApiSessionService } from '../../services/api-session.service';
 import { Participant } from '../../models/participant.model';
 import { ParticipantsService } from '../../services/participants.service';
+import { Statistics, StatisticsService } from '../../services/statistics.service';
+import { AdminAbout } from '../admin-about/admin-about';
 import { AdminAccountModal } from '../admin-account-modal/admin-account-modal';
 import { AdminApplications } from '../admin-applications/admin-applications';
 import { AdminCompanies } from '../admin-companies/admin-companies';
 import { AdminOffers } from '../admin-offers/admin-offers';
+import { AdminStatistics } from '../admin-statistics/admin-statistics';
 import { ParticipantModal } from '../participant-modal/participant-modal';
+import { VivierImportModal } from '../vivier-import-modal/vivier-import-modal';
 import { DialogService } from '../../services/dialog.service';
 import { Pagination } from '../pagination/pagination';
 
@@ -21,18 +25,23 @@ const SECTION_TITLES = {
   companies: 'Entreprises',
   offers: 'Offres',
   applications: 'Candidatures',
+  statistics: 'Statistiques',
+  about: 'À propos',
 };
 
 @Component({
   selector: 'app-admin-dashboard',
   imports: [
     RouterLink,
+    AdminAbout,
     AdminAccountModal,
     AdminApplications,
     AdminCompanies,
     AdminOffers,
+    AdminStatistics,
     Pagination,
     ParticipantModal,
+    VivierImportModal,
   ],
   templateUrl: './admin-dashboard.html',
   styleUrl: './admin-dashboard.css',
@@ -42,8 +51,10 @@ export class AdminDashboard {
   private readonly dialog = inject(DialogService);
   private readonly service = inject(ParticipantsService);
   private readonly session = inject(ApiSessionService);
+  private readonly statistics = inject(StatisticsService);
   protected readonly account = inject(AdminAccountService);
   protected readonly accountOpen = signal(false);
+  protected readonly importOpen = signal(false);
 
   /** Rubrique affichée ; absente sur le tableau de bord des participants. */
   protected readonly section: keyof typeof SECTION_TITLES | undefined =
@@ -62,6 +73,8 @@ export class AdminDashboard {
   protected readonly stats = this.service.stats;
   protected readonly participants = this.service.participants;
   protected readonly pagination = this.service.pagination;
+  /** Chiffres du vivier ; absents tant que l'API n'a pas répondu. */
+  protected readonly vivier = signal<Statistics['participants'] | null>(null);
 
   private search = '';
   private readonly queries = new Subject<{ page: number; wait: number }>();
@@ -86,7 +99,15 @@ export class AdminDashboard {
     if (!this.section) {
       this.goTo(1);
       this.service.loadStats().subscribe({ error: (error) => this.dialog.apiError(error) });
+      this.loadVivier();
     }
+  }
+
+  protected loadVivier(): void {
+    this.statistics.load().subscribe({
+      next: ({ participants }) => this.vivier.set(participants),
+      error: (error) => this.dialog.apiError(error),
+    });
   }
 
   protected goTo(page: number): void {

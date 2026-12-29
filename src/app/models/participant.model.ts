@@ -8,7 +8,6 @@ export interface Participant {
   date: string;
   status: AccountStatus;
   email: string;
-  odcRegistrationNumber: string | null;
   job: string | null;
   city: string | null;
   bio: string | null;

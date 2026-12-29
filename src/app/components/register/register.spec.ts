@@ -21,6 +21,7 @@ describe('Register', () => {
     const input = element.querySelector('input')!;
     input.value = phone;
     input.dispatchEvent(new Event('input'));
+    element.querySelector<HTMLInputElement>('app-privacy-notice input')!.click();
     element.querySelector('form')!.dispatchEvent(new Event('submit'));
     await fixture.whenStable();
     return { fixture, element, http: TestBed.inject(HttpTestingController) };

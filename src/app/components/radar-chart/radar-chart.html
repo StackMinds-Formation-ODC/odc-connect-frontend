@@ -1,0 +1,65 @@
+@if (axes().length) {
+  <ul class="legend">
+    @for (line of series(); track line.name) {
+      <li><span [style.background]="line.color" aria-hidden="true"></span>{{ line.name }}</li>
+    }
+  </ul>
+
+  <!-- Sous trois critères, un radar n'a pas de surface : le tableau suffit. -->
+  @if (axes().length > 2) {
+    <svg viewBox="0 0 520 320" role="img" aria-label="Radar des compétences, détaillé ci-dessous">
+      @for (ring of rings(); track $index) {
+        <polygon class="ring" [attr.points]="ring.points" />
+      }
+      @for (spoke of spokes(); track spoke.name) {
+        <line [attr.x1]="center.x" [attr.y1]="center.y" [attr.x2]="spoke.x" [attr.y2]="spoke.y" />
+        <text [attr.x]="spoke.labelX" [attr.y]="spoke.labelY" [attr.text-anchor]="spoke.anchor">
+          {{ spoke.short }}
+          <svg:title>{{ spoke.name }}</svg:title>
+        </text>
+      }
+      @for (ring of rings(); track $index) {
+        <text class="scale" [attr.x]="center.x + 4" [attr.y]="ring.y - 2">{{ ring.label }}</text>
+      }
+      @for (shape of shapes(); track shape.name) {
+        <polygon
+          class="shape"
+          [attr.points]="shape.points"
+          [attr.stroke]="shape.color"
+          [attr.fill]="shape.color"
+        />
+        @for (dot of shape.dots; track $index) {
+          <circle [attr.cx]="dot.x" [attr.cy]="dot.y" r="4" [attr.fill]="shape.color">
+            <svg:title>{{ dot.title }}</svg:title>
+          </circle>
+        }
+      }
+    </svg>
+  }
+
+  <details [attr.open]="axes().length > 2 ? null : ''">
+    <summary>Voir le tableau</summary>
+    <table>
+      <thead>
+        <tr>
+          <th>Compétence</th>
+          @for (line of series(); track line.name) {
+            <th>{{ line.name }}</th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (axis of axes(); track axis; let i = $index) {
+          <tr>
+            <td>{{ axis }}</td>
+            @for (line of series(); track line.name) {
+              <td>{{ line.values[i] }} %</td>
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+  </details>
+} @else {
+  <p class="empty">{{ empty() }}</p>
+}

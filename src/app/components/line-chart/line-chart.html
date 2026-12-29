@@ -1,0 +1,74 @@
+<ul class="legend">
+  @for (curve of series(); track curve.name) {
+    <li><span [style.background]="curve.color" aria-hidden="true"></span>{{ curve.name }}</li>
+  }
+</ul>
+
+<div class="chart">
+  <div class="axis" aria-hidden="true">
+    @for (tick of ticks(); track tick) {
+      <span [style.bottom.%]="y(tick)">{{ tick }}</span>
+    }
+  </div>
+  <div class="plot">
+    @for (tick of ticks(); track tick) {
+      <span class="grid" [style.bottom.%]="y(tick)"></span>
+    }
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+      @for (curve of series(); track curve.name) {
+        <polyline [attr.points]="points(curve.values)" [attr.stroke]="curve.color" />
+      }
+    </svg>
+    @for (curve of series(); track curve.name) {
+      @for (value of curve.values; track $index) {
+        <span
+          class="dot"
+          [style.left.%]="x($index)"
+          [style.bottom.%]="y(value)"
+          [style.background]="curve.color"
+        ></span>
+      }
+    }
+    <div class="slots">
+      @for (period of periods(); track $index; let i = $index) {
+        <div class="slot" tabindex="0" role="group" [attr.aria-label]="period.full">
+          <span class="tip">
+            <strong>{{ period.full }}</strong>
+            @for (curve of series(); track curve.name) {
+              <span>{{ curve.name }} : {{ curve.values[i] }}</span>
+            }
+          </span>
+        </div>
+      }
+    </div>
+  </div>
+  <div class="names" aria-hidden="true">
+    @for (period of periods(); track $index) {
+      <span>{{ period.label }}</span>
+    }
+  </div>
+</div>
+
+<details>
+  <summary>Voir le tableau</summary>
+  <table>
+    <thead>
+      <tr>
+        <th>Période</th>
+        @for (curve of series(); track curve.name) {
+          <th>{{ curve.name }}</th>
+        }
+      </tr>
+    </thead>
+    <tbody>
+      @for (period of periods(); track $index; let i = $index) {
+        <tr>
+          <td>{{ period.full }}</td>
+          @for (curve of series(); track curve.name) {
+            <td>{{ curve.values[i] }}</td>
+          }
+        </tr>
+      }
+    </tbody>
+  </table>
+</details>

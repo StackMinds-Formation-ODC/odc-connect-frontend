@@ -1,0 +1,56 @@
+<section class="card">
+  <h2>ODC Connect</h2>
+  <p>
+    ODC Connect est la plateforme d'insertion professionnelle d'Orange Digital Center. Elle réunit
+    les talents formés, les entreprises partenaires et leurs offres d'emploi, de stage et de
+    mission.
+  </p>
+</section>
+
+<div class="roles">
+  @for (role of roles; track role.title) {
+    <section class="card">
+      <h3><i class="fa-solid {{ role.icon }}" aria-hidden="true"></i> {{ role.title }}</h3>
+      <ul>
+        @for (point of role.points; track point) {
+          <li>{{ point }}</li>
+        }
+      </ul>
+    </section>
+  }
+</div>
+
+<section class="card">
+  <h2>Comment ça marche</h2>
+  <ol>
+    @for (step of steps; track step.title) {
+      <li>
+        <strong>{{ step.title }}.</strong> {{ step.text }}
+      </li>
+    }
+  </ol>
+</section>
+
+<section class="card">
+  <h2>Règles de la plateforme</h2>
+  <ul>
+    @for (rule of rules; track rule) {
+      <li>{{ rule }}</li>
+    }
+  </ul>
+</section>
+
+<section class="card">
+  <h2>Version</h2>
+  <p>Interface : {{ appVersion }}</p>
+  <p>Serveur : {{ serverVersion() || 'indisponible' }}</p>
+</section>
+
+<section class="card">
+  <h2>Contact</h2>
+  <address>
+    {{ contact.address }}<br />
+    <a href="mailto:{{ contact.email }}">{{ contact.email }}</a><br />
+    <a href="tel:{{ contact.phone.replaceAll(' ', '') }}">{{ contact.phone }}</a>
+  </address>
+</section>

@@ -66,6 +66,10 @@ export class ApplicationsService {
     return posterAddress(MINE, { ...offer, id });
   }
 
+  cancel(id: number): Observable<void> {
+    return this.http.delete<void>(`${MINE}/${id}`);
+  }
+
   apply(offerId: number, coverLetter: string): Observable<ApiApplication> {
     return this.http.post<ApiApplication>(MINE, { offerId, coverLetter });
   }

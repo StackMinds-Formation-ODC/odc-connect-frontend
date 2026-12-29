@@ -1,0 +1,57 @@
+<dialog #box aria-labelledby="importTitle" (cancel)="dismiss($event)">
+  <div class="head">
+    <div class="avatar" aria-hidden="true"><i class="fa-solid fa-file-excel"></i></div>
+    <div class="identity">
+      <h2 id="importTitle">Importer des numéros</h2>
+      <p>Ils s'ajoutent à la fin du vivier.</p>
+    </div>
+    <button type="button" class="close" aria-label="Fermer" (click)="closed.emit()">
+      <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+    </button>
+  </div>
+
+  <h3>Format attendu</h3>
+  <ul>
+    <li>un classeur Excel <strong>.xlsx</strong>, première feuille ;</li>
+    <li><strong>Téléphone</strong> en A1, puis un numéro par ligne dans la colonne A ;</li>
+    <li>8 chiffres (indicatif 226, espaces, points et tirets acceptés).</li>
+  </ul>
+  <button type="button" class="action-btn detail-btn template" (click)="downloadTemplate()">
+    <i class="fa-solid fa-download" aria-hidden="true"></i> Télécharger le modèle
+  </button>
+
+  <label>
+    Fichier à importer
+    <input #input type="file" accept=".xlsx" (change)="pick(input)" />
+  </label>
+  <button
+    type="button"
+    class="btn-dark send"
+    [disabled]="!file() || sending()"
+    (click)="send(input)"
+  >
+    {{ sending() ? 'Import en cours…' : 'Importer' }}
+  </button>
+
+  <div class="report" role="status">
+    @if (result(); as r) {
+      <p>
+        <strong>Numéros ajoutés : {{ r.added }}.</strong> Le vivier en compte {{ r.total }}.
+      </p>
+      @if (r.alreadyPresent) {
+        <p>Déjà présents, ignorés : {{ r.alreadyPresent }}.</p>
+      }
+      @if (r.rejectedCount) {
+        <p>Lignes refusées : {{ r.rejectedCount }}.</p>
+        <ul>
+          @for (line of r.rejected; track line.row) {
+            <li>Ligne {{ line.row }} : « {{ line.value }} »</li>
+          }
+        </ul>
+        @if (r.rejectedCount > r.rejected.length) {
+          <p>Les {{ r.rejected.length }} premières sont affichées.</p>
+        }
+      }
+    }
+  </div>
+</dialog>
