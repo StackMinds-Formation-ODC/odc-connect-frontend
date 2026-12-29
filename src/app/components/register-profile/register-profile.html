@@ -92,6 +92,8 @@
       />
     </div>
 
+    <app-privacy-notice [(accepted)]="consent" />
+
     <button type="submit" class="submit-btn" [disabled]="sending()">Créer mon compte</button>
   </form>
 } @else {

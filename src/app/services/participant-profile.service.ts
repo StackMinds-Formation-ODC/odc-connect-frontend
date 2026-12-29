@@ -26,7 +26,6 @@ export interface ProfileUpdate {
 
 type ProfileDto = { [K in keyof ProfileUpdate]: ProfileUpdate[K] | null } & {
   phone: string;
-  odcRegistrationNumber: string | null;
   completionScore: number;
   photoUrl: string | null;
   cvPdfUrl: string | null;
@@ -45,7 +44,6 @@ const toProfile = (dto: ProfileDto): Profile => ({
   githubUrl: dto.githubUrl ?? '',
   linkedinUrl: dto.linkedinUrl ?? '',
   hasCv: !!dto.cvPdfUrl,
-  odcRegistrationNumber: dto.odcRegistrationNumber ?? undefined,
   completion: dto.completionScore,
 });
 

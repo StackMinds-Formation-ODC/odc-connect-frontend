@@ -6,11 +6,12 @@ import { Registration, RegistrationService, apiMessage } from '../../services/re
 import { isPhone, normalizePhone } from '../../utils/phone';
 import { VerifyOtp } from '../verify-otp/verify-otp';
 import { DialogService } from '../../services/dialog.service';
+import { CONSENT_REQUIRED, PrivacyNotice } from '../privacy-notice/privacy-notice';
 
 /** Page 1 sur 2 : le numéro, qui doit figurer dans le vivier ODC, puis le code reçu par SMS. */
 @Component({
   selector: 'app-register',
-  imports: [ReactiveFormsModule, RouterLink, VerifyOtp],
+  imports: [PrivacyNotice, ReactiveFormsModule, RouterLink, VerifyOtp],
   templateUrl: './register.html',
 })
 export class Register {
@@ -18,12 +19,17 @@ export class Register {
   private readonly registration = inject(RegistrationService);
   protected readonly phone = new FormControl('', { nonNullable: true });
   protected readonly sending = signal(false);
+  protected readonly consent = signal(false);
   /** Vrai tant qu'un code attend d'être saisi (y compris après un rechargement de la page). */
   protected readonly codeSent = signal(!!this.pending());
 
   protected submit(): void {
     if (!isPhone(this.phone.value)) {
       this.dialog.warning('Veuillez saisir un numéro de téléphone valide.');
+      return;
+    }
+    if (!this.consent()) {
+      this.dialog.warning(CONSENT_REQUIRED);
       return;
     }
     const phone = normalizePhone(this.phone.value);

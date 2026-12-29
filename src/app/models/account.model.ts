@@ -35,7 +35,6 @@ export type Profile = Pick<
   | 'bio'
   | 'profilePhoto'
 > & {
-  odcRegistrationNumber?: string;
   job?: string;
   centerOfInterest?: string[];
   whatsappPhone?: string;

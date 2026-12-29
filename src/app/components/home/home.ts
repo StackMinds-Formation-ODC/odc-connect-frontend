@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { CONTACT } from '../../data/contact';
 
 @Component({
   selector: 'app-home',
@@ -10,11 +11,7 @@ import { RouterLink } from '@angular/router';
 export class Home {
   protected readonly year = new Date().getFullYear();
 
-  protected readonly contact = {
-    address: 'Orange Digital Center, Ouagadougou, Burkina Faso',
-    email: 'oiusmane.kiemde@orange.com',
-    phone: '+226 67 08 29 09',
-  };
+  protected readonly contact = CONTACT;
 
   protected readonly features = [
     {

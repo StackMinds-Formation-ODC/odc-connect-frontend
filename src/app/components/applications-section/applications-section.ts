@@ -7,6 +7,7 @@ import {
 } from '../../models/application.model';
 import { OFFER_TYPE_LABELS, frenchDate } from '../../models/offer.model';
 import { ApplicationsService } from '../../services/applications.service';
+import { DialogService } from '../../services/dialog.service';
 import { Pagination } from '../pagination/pagination';
 import { MyApplicationModal } from '../my-application-modal/my-application-modal';
 
@@ -17,7 +18,9 @@ import { MyApplicationModal } from '../my-application-modal/my-application-modal
   styleUrls: ['./applications-section.css', './application-status.css'],
 })
 export class ApplicationsSection {
-  protected readonly list = inject(ApplicationsService).mine;
+  private readonly service = inject(ApplicationsService);
+  private readonly dialog = inject(DialogService);
+  protected readonly list = this.service.mine;
   protected readonly statusLabels = APPLICATION_STATUS_LABELS;
   protected readonly typeLabels = OFFER_TYPE_LABELS;
   protected readonly selected = signal<ApiApplication | null>(null);
@@ -31,5 +34,23 @@ export class ApplicationsSection {
 
   constructor() {
     this.list.reset();
+  }
+
+  protected async cancel(application: ApiApplication): Promise<void> {
+    const confirmed = await this.dialog.confirm(
+      `Voulez-vous vraiment annuler votre candidature à « ${application.offerTitle} » ?`,
+      { action: 'Annuler la candidature', tone: 'danger' },
+    );
+    if (!confirmed) return;
+    this.service.cancel(application.id).subscribe({
+      next: () => {
+        this.list.reload();
+        this.dialog.success('Votre candidature est annulée.');
+      },
+      error: (error) => {
+        this.dialog.apiError(error);
+        this.list.reload();
+      },
+    });
   }
 }

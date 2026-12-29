@@ -31,6 +31,16 @@
             <span class="status" [attr.data-status]="application.status">{{
               statusLabels[application.status]
             }}</span>
+            @if (application.cancellable) {
+              <button
+                type="button"
+                class="cancel"
+                [attr.aria-label]="'Annuler la candidature : ' + application.offerTitle"
+                (click)="cancel(application)"
+              >
+                Annuler
+              </button>
+            }
             <button
               type="button"
               class="details"

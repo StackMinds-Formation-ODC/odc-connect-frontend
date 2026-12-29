@@ -20,6 +20,12 @@
         [class.active]="section === 'applications'"
         ><i class="fa-solid fa-file-lines"></i> <span>Candidatures</span></a
       >
+      <a routerLink="/admin/statistiques" class="nav-link" [class.active]="section === 'statistics'"
+        ><i class="fa-solid fa-chart-column"></i> <span>Statistiques</span></a
+      >
+      <a routerLink="/admin/a-propos" class="nav-link" [class.active]="section === 'about'"
+        ><i class="fa-solid fa-circle-info"></i> <span>À propos</span></a
+      >
     </nav>
 
     <div class="sidebar-bottom">
@@ -78,6 +84,10 @@
         <app-admin-offers />
       } @else if (section === 'applications') {
         <app-admin-applications />
+      } @else if (section === 'statistics') {
+        <app-admin-statistics />
+      } @else if (section === 'about') {
+        <app-admin-about />
       } @else {
         <div class="page-heading">
           <div>
@@ -87,7 +97,7 @@
           <span class="current-date">{{ today }}</span>
         </div>
 
-        <div class="stats-grid three">
+        <div class="stats-grid">
           <article class="stat-card">
             <p>Total participants</p>
             <h3>{{ stats().total }}</h3>
@@ -102,6 +112,20 @@
             <p>Accès révoqués</p>
             <h3>{{ stats().revoked }}</h3>
             <small>Ne peuvent plus se connecter</small>
+          </article>
+          <article class="stat-card">
+            <p>Numéros du vivier</p>
+            @if (vivier(); as v) {
+              <h3>{{ v.vivier }}</h3>
+              <small
+                >Inscrits : {{ v.registered }} · Pas encore : {{ v.vivier - v.registered }}</small
+              >
+            } @else {
+              <h3>—</h3>
+            }
+            <button type="button" class="action-btn detail-btn" (click)="importOpen.set(true)">
+              <i class="fa-solid fa-file-excel" aria-hidden="true"></i> Importer Excel
+            </button>
           </article>
         </div>
 
@@ -186,6 +210,10 @@
 
         @if (selected(); as participant) {
           <app-participant-modal [participant]="participant" (closed)="selected.set(null)" />
+        }
+
+        @if (importOpen()) {
+          <app-vivier-import-modal (closed)="importOpen.set(false)" (imported)="loadVivier()" />
         }
       }
     </section>

@@ -24,6 +24,8 @@ test.describe('Pages publiques et accès', () => {
     ['/admin', '/admin/connexion'],
     ['/admin/entreprises', '/admin/connexion'],
     ['/admin/offres', '/admin/connexion'],
+    ['/admin/statistiques', '/admin/connexion'],
+    ['/admin/a-propos', '/admin/connexion'],
     ['/admin/candidatures', '/admin/connexion'],
     ['/entreprise', '/entreprise/connexion'],
     ['/inscription/profil', '/inscription'],

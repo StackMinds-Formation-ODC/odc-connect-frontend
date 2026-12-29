@@ -23,6 +23,8 @@
       />
     </div>
 
+    <app-privacy-notice [(accepted)]="consent" />
+
     <button type="submit" class="submit-btn" [disabled]="sending()">Recevoir le code</button>
   </form>
 
