@@ -44,6 +44,12 @@ export const routes: Routes = [
             (m) => m.ApplicationsSection,
           ),
       },
+      {
+        path: 'contact',
+        title: 'Contact | ODC Connect',
+        loadComponent: () =>
+          import('./components/contact-card/contact-card').then((m) => m.ContactCard),
+      },
     ],
   },
   {
@@ -78,11 +84,34 @@ export const routes: Routes = [
       import('./components/admin-dashboard/admin-dashboard').then((m) => m.AdminDashboard),
   },
   {
+    path: 'admin/statistiques',
+    title: 'Statistiques | ODC Connect',
+    canActivate: [adminGuard],
+    data: { section: 'statistics' },
+    loadComponent: () =>
+      import('./components/admin-dashboard/admin-dashboard').then((m) => m.AdminDashboard),
+  },
+  {
+    path: 'admin/a-propos',
+    title: 'À propos | ODC Connect',
+    canActivate: [adminGuard],
+    data: { section: 'about' },
+    loadComponent: () =>
+      import('./components/admin-dashboard/admin-dashboard').then((m) => m.AdminDashboard),
+  },
+  {
     path: 'entreprise',
     title: 'Espace entreprise | ODC Connect',
     canActivate: [companyGuard],
     loadComponent: () =>
       import('./components/company-space/company-space').then((m) => m.CompanySpace),
+  },
+  {
+    path: 'entreprise/contact',
+    title: 'Contact | ODC Connect',
+    canActivate: [companyGuard],
+    loadComponent: () =>
+      import('./components/company-contact/company-contact').then((m) => m.CompanyContact),
   },
   {
     path: 'entreprise/candidatures/:id',

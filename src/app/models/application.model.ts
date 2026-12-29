@@ -34,6 +34,8 @@ export interface ApiApplication {
   coverLetter: string | null;
   /** Absent tant que le candidat n'est pas convoqué. */
   interview: Interview | null;
+  /** Vrai jusqu'à la date limite de l'offre, sauf après un refus. */
+  cancellable: boolean;
 }
 
 export interface ApplicationDetail {

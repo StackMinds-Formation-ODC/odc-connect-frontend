@@ -1,0 +1,179 @@
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  list-style: none;
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text);
+  font-size: 14px;
+}
+
+.legend span {
+  width: 16px;
+  height: 3px;
+  border-radius: 2px;
+}
+
+.chart {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  column-gap: 8px;
+  padding-top: 16px;
+}
+
+.axis,
+.plot {
+  position: relative;
+  height: 200px;
+}
+
+.axis span {
+  position: absolute;
+  right: 0;
+  transform: translateY(50%);
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.grid {
+  position: absolute;
+  right: 0;
+  left: 0;
+  height: 1px;
+  background: var(--line-soft);
+}
+
+svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+polyline {
+  fill: none;
+  stroke-width: 2px;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.dot {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  transform: translate(-50%, 50%);
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--surface);
+}
+
+.slots {
+  position: absolute;
+  inset: 0;
+  display: flex;
+}
+
+.slot {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+.slot:hover,
+.slot:focus-visible {
+  background: rgb(0 0 0 / 4%);
+}
+
+.tip {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  z-index: 1;
+  display: none;
+  flex-direction: column;
+  padding: 8px 12px;
+  transform: translateX(-50%);
+  border-radius: var(--r-sm);
+  background: var(--ink);
+  color: var(--surface);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+/* Aux extrémités, l'info-bulle reste dans le graphique. */
+.slot:nth-child(-n + 2) .tip {
+  left: 0;
+  transform: none;
+}
+
+.slot:nth-last-child(-n + 2) .tip {
+  right: 0;
+  left: auto;
+  transform: none;
+}
+
+.slot:hover .tip,
+.slot:focus-visible .tip {
+  display: flex;
+}
+
+.names {
+  display: flex;
+  grid-column: 2;
+  margin-top: 8px;
+}
+
+.names span {
+  flex: 1;
+  min-width: 0;
+  color: var(--muted);
+  font-size: 12px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+details {
+  margin-top: 12px;
+}
+
+summary {
+  color: var(--link);
+  cursor: pointer;
+  font-size: 14px;
+}
+
+table {
+  width: 100%;
+  /* Le tableau de bord impose une largeur minimale à ses listes, pas à ceux-ci. */
+  min-width: 0;
+  margin-top: 8px;
+  border-collapse: collapse;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+th,
+td {
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line-soft);
+  text-align: left;
+}
+
+@media (max-width: 700px) {
+  .names span:nth-child(odd) {
+    visibility: hidden;
+  }
+}
+
+/* Sur le papier, le tableau est déjà déplié. */
+@media print {
+  summary {
+    display: none;
+  }
+}

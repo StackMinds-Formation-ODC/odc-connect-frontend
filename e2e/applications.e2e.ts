@@ -101,28 +101,30 @@ test.describe('Candidatures', () => {
     await expect(section).toContainText(offer.title);
     const row = section.locator('li').filter({ hasText: participant.lastName });
     await expect(row.locator('.badge')).toHaveText('Envoyée');
-    await row.getByRole('button', { name: 'Voir le profil' }).click();
-    const profile = recruiter.locator('app-candidate-modal dialog');
+    await row.getByRole('link', { name: 'Voir le profil' }).click();
+    const profile = recruiter.locator('app-candidate-page main');
+    const status = profile.locator('.identity .badge');
+    await expect(recruiter).toHaveURL(/\/entreprise\/candidatures\/\d+$/);
     await expect(profile).toContainText('Je suis motivée par ce poste.');
     await expect(profile).toContainText(participant.email);
     await expect(profile).toContainText(participant.phone);
     await expect(profile).toContainText('Java');
-    await expect(row.locator('.badge')).toHaveText('Consultée');
+    await expect(status).toHaveText('Consultée');
     const download = recruiter.waitForEvent('download');
-    await profile.getByRole('button', { name: 'Télécharger le CV' }).click();
-    expect((await download).suggestedFilename()).toBe('cv.pdf');
+    await profile.getByRole('link', { name: 'Télécharger' }).click();
+    expect((await download).suggestedFilename()).toBe(`CV Awa ${participant.lastName}.pdf`);
 
     // Décision, avec confirmation
     await profile.getByRole('button', { name: 'Présélectionner' }).click();
-    await expect(profile.locator('.current-status')).toHaveText('Présélectionnée');
+    await expect(status).toHaveText('Présélectionnée');
     await profile.getByRole('button', { name: 'Accepter' }).click();
     await answerModal(recruiter, 'Accepter la candidature', 'Annuler');
-    await expect(profile.locator('.current-status')).toHaveText('Présélectionnée');
+    await expect(status).toHaveText('Présélectionnée');
     await profile.getByRole('button', { name: 'Accepter' }).click();
     await answerModal(recruiter, 'Accepter la candidature', 'Accepter');
+    await expect(status).toHaveText('Acceptée');
+    await profile.getByRole('link', { name: 'Retour à mon espace' }).click();
     await expect(row.locator('.badge')).toHaveText('Acceptée');
-    await profile.getByRole('button', { name: 'Fermer' }).click();
-    await expect(profile).toHaveCount(0);
 
     // L'offre qui a une candidature ne se supprime plus
     const card = recruiter.locator('article.offer').filter({ hasText: offer.title });

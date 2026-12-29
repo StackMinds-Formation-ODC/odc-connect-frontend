@@ -1,0 +1,116 @@
+@if (view(); as v) {
+  <header class="print-title">
+    <h1>Bilan ODC Connect</h1>
+    <p>État au {{ today }}</p>
+  </header>
+
+  <div class="toolbar">
+    <button type="button" class="btn-light" (click)="exportCsv()">
+      <i class="fa-solid fa-file-csv" aria-hidden="true"></i> Exporter en CSV
+    </button>
+    <button type="button" class="btn-primary" (click)="exportPdf()">
+      <i class="fa-solid fa-file-pdf" aria-hidden="true"></i> Exporter le bilan en PDF
+    </button>
+  </div>
+
+  <div class="tiles">
+    <article>
+      <p>Vivier inscrit</p>
+      <strong>{{ v.rate }}</strong>
+      <small>{{ v.participants.registered }} sur {{ v.participants.vivier }} numéros</small>
+    </article>
+    <article>
+      <p>Candidatures</p>
+      <strong>{{ v.applications }}</strong>
+      <small>{{ v.interviews }} entretien{{ v.interviews > 1 ? 's' : '' }} programmé(s)</small>
+    </article>
+    <article>
+      <p>Offres en ligne</p>
+      <strong>{{ v.published }}</strong>
+      <small>sur {{ v.offers }} déposée{{ v.offers > 1 ? 's' : '' }}</small>
+    </article>
+    <article>
+      <p>Entreprises qui recrutent</p>
+      <strong>{{ v.companies.recruiting }}</strong>
+      <small>sur {{ v.companies.total }} comptes, dont {{ v.companies.active }} actifs</small>
+    </article>
+  </div>
+
+  <div class="grid">
+    <section class="card">
+      <h2>Vivier et inscriptions</h2>
+      <p class="muted">Les numéros connus d'ODC, comparés aux participants inscrits.</p>
+      <app-pie-chart [items]="v.vivierSlices" [figure]="v.rate" caption="du vivier inscrit" />
+    </section>
+    <section class="card">
+      <h2>Complétion des profils</h2>
+      <p class="muted">Il faut 50 % pour postuler.</p>
+      <app-pie-chart
+        shape="half"
+        [items]="v.completionSlices"
+        [figure]="v.canApply"
+        caption="peuvent postuler"
+      />
+    </section>
+
+    <section class="card wide">
+      <h2>Du vivier à la candidature acceptée</h2>
+      <ol class="steps">
+        @for (step of v.steps; track step.label) {
+          <li>
+            <strong>{{ step.value }}</strong>
+            <span>{{ step.label }}</span>
+            <small>{{ step.passed }}</small>
+          </li>
+        }
+      </ol>
+      @if (v.participants.revoked) {
+        <p class="muted">Accès révoqués : {{ v.participants.revoked }}.</p>
+      }
+    </section>
+
+    <section class="card wide">
+      <h2>Activité par mois</h2>
+      <p class="muted">Candidatures et inscriptions sur les douze derniers mois.</p>
+      <app-line-chart [periods]="v.periods" [series]="v.activity" />
+    </section>
+
+    <section class="card">
+      <h2>Suivi des candidatures</h2>
+      <p class="muted">Où en sont les candidatures envoyées.</p>
+      <app-pie-chart
+        empty="Aucune candidature pour l’instant."
+        caption="candidatures"
+        [figure]="'' + v.applications"
+        [items]="v.statusSlices"
+      />
+    </section>
+    <section class="card">
+      <h2>Offres les plus demandées</h2>
+      <p class="muted">Nombre de candidatures reçues.</p>
+      <app-bar-list empty="Aucune candidature pour l’instant." [items]="v.topBars" />
+    </section>
+
+    <section class="card">
+      <h2>Offres par statut</h2>
+      <p class="muted">Toutes les offres déposées.</p>
+      <app-pie-chart
+        empty="Aucune offre pour l’instant."
+        caption="offres"
+        [figure]="'' + v.offers"
+        [items]="v.offerStatusSlices"
+      />
+    </section>
+    <section class="card">
+      <h2>Offres par type</h2>
+      <p class="muted">Contrats proposés.</p>
+      <app-pie-chart shape="pie" empty="Aucune offre pour l’instant." [items]="v.offerTypeSlices" />
+    </section>
+
+    <section class="card wide">
+      <h2>Compétences : profils et offres</h2>
+      <p class="muted">Les plus citées, en part des participants et en part des offres.</p>
+      <app-radar-chart [axes]="v.skills.axes" [series]="v.skills.series" />
+    </section>
+  </div>
+}

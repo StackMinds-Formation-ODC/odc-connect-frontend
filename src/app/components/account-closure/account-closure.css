@@ -1,0 +1,58 @@
+:host {
+  display: block;
+}
+
+details {
+  margin-top: 24px;
+  padding: 4px 20px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r-xl);
+  background: var(--surface);
+}
+
+details > summary {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  color: var(--danger);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+p {
+  margin: 0 0 10px;
+  color: var(--muted);
+}
+
+form {
+  display: grid;
+  gap: 8px;
+  max-width: 360px;
+  padding-block: 4px 16px;
+}
+
+input {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r-sm);
+  font: inherit;
+}
+
+button {
+  min-height: 44px;
+  border: 1px solid var(--danger);
+  border-radius: var(--r-sm);
+  background: var(--danger-bg);
+  color: var(--danger);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}

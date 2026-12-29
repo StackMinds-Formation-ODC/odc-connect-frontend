@@ -14,7 +14,6 @@ interface ParticipantDto {
   createdAt: string;
   status: 'PENDING' | 'APPROVED' | 'REJECTED' | 'SUSPENDED';
   email: string;
-  odcRegistrationNumber: string | null;
   job: string | null;
   city: string | null;
   bio: string | null;
@@ -33,7 +32,6 @@ const toParticipant = (dto: ParticipantDto): Participant => ({
   date: new Date(dto.createdAt).toLocaleDateString('fr-FR'),
   status: dto.status.toLowerCase() as AccountStatus,
   email: dto.email,
-  odcRegistrationNumber: dto.odcRegistrationNumber,
   job: dto.job,
   city: dto.city,
   bio: dto.bio,

@@ -1,4 +1,4 @@
-import { Component, effect, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { Observable } from 'rxjs';
 import { ApiImage } from '../../directives/api-image';
@@ -7,10 +7,12 @@ import { CompaniesService } from '../../services/companies.service';
 import { passwordProblem } from '../../utils/password-change';
 import { isPhone, normalizePhone } from '../../utils/phone';
 import { DialogService } from '../../services/dialog.service';
+import { AccountClosure } from '../account-closure/account-closure';
+import { CONSENT_REQUIRED, PrivacyNotice } from '../privacy-notice/privacy-notice';
 
 @Component({
   selector: 'app-company-profile',
-  imports: [ReactiveFormsModule, ApiImage],
+  imports: [AccountClosure, PrivacyNotice, ReactiveFormsModule, ApiImage],
   templateUrl: './company-profile.html',
 })
 export class CompanyProfile {
@@ -20,6 +22,12 @@ export class CompanyProfile {
   protected readonly company = this.companies.own;
   protected readonly logo = this.companies.ownLogo;
   protected readonly saving = signal(false);
+  protected readonly consent = signal(false);
+  /** Secteur ou site web encore vide : l'entreprise complète son profil. */
+  protected readonly incomplete = computed(() => {
+    const company = this.company();
+    return !!company && (!company.sector || !company.website);
+  });
   protected readonly form = inject(NonNullableFormBuilder).group({
     email: '',
     phone: '',
@@ -49,6 +57,10 @@ export class CompanyProfile {
     const value = this.form.getRawValue();
     if (!value.email.trim() || !isPhone(value.phone)) {
       this.dialog.warning("L'e-mail et un numéro de téléphone valide sont obligatoires.");
+      return;
+    }
+    if (this.incomplete() && !this.consent()) {
+      this.dialog.warning(CONSENT_REQUIRED);
       return;
     }
     this.send(

@@ -48,6 +48,7 @@ describe('ProfileSection', () => {
     expect(element.querySelectorAll('.interests input').length).toBe(15);
     expect(box('MUSIC').disabled).toBe(true);
     expect(box('SPORT').disabled).toBe(false);
+    element.querySelector<HTMLInputElement>('app-privacy-notice input')!.click();
     element.querySelector('#profileForm')!.dispatchEvent(new Event('submit'));
 
     const request = http.expectOne({ method: 'PUT', url: me });

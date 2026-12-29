@@ -1,0 +1,56 @@
+ul {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  list-style: none;
+}
+
+li {
+  display: grid;
+  grid-template-columns: minmax(0, 40%) minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  padding: 6px 4px;
+  border-radius: var(--r-sm);
+}
+
+li:hover {
+  background: var(--field);
+}
+
+.label {
+  overflow-wrap: anywhere;
+  color: var(--text);
+  font-size: 15px;
+}
+
+.track {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  /* Place gardée pour la valeur au bout de la barre la plus longue. */
+  padding-right: 48px;
+}
+
+.bar {
+  height: 16px;
+  min-width: 3px;
+  border-radius: 0 4px 4px 0;
+  background: var(--chart, #e56a00);
+}
+
+.bar.zero {
+  min-width: 1px;
+  background: var(--line);
+}
+
+.value {
+  margin-right: -48px;
+  font-size: 15px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.empty {
+  color: var(--muted);
+}

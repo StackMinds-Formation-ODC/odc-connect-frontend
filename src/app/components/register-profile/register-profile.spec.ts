@@ -27,7 +27,7 @@ describe('RegisterProfile', () => {
     });
   });
 
-  const setup = async (values: Record<string, string>) => {
+  const setup = async (values: Record<string, string>, consent = true) => {
     const fixture = TestBed.createComponent(RegisterProfile);
     await fixture.whenStable();
     const element: HTMLElement = fixture.nativeElement;
@@ -36,6 +36,7 @@ describe('RegisterProfile', () => {
       input.value = value;
       input.dispatchEvent(new Event('input'));
     }
+    if (consent) element.querySelector<HTMLInputElement>('app-privacy-notice input')!.click();
     element.querySelector('form')!.dispatchEvent(new Event('submit'));
     await fixture.whenStable();
     return { fixture, element, http: TestBed.inject(HttpTestingController) };
@@ -46,6 +47,13 @@ describe('RegisterProfile', () => {
 
     http.expectNone(`${API_URL}/registrations`);
     expect(TestBed.inject(DialogService).current()?.message).toContain('ne correspondent pas');
+  });
+
+  it('ne crée pas le compte sans la case de confidentialité', async () => {
+    const { http } = await setup(valid, false);
+
+    http.expectNone(`${API_URL}/registrations`);
+    expect(TestBed.inject(DialogService).current()?.message).toContain('confidentialité');
   });
 
   it('crée le compte avec le numéro vérifié', async () => {

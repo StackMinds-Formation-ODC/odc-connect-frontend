@@ -38,6 +38,9 @@ describe('AdminDashboard', () => {
     TestBed.inject(HttpTestingController)
       .expectOne(`${API_URL}/participants/stats`)
       .flush({ total: 45, active: 43, revoked: 2 });
+    TestBed.inject(HttpTestingController)
+      .expectOne(`${API_URL}/statistics`)
+      .flush({ participants: { vivier: 1008, registered: 45 } });
     fixture.detectChanges();
     const page = fixture.nativeElement as HTMLElement;
     const text = (selector: string) =>
@@ -50,7 +53,8 @@ describe('AdminDashboard', () => {
 
     expect(text('th')).toEqual(['Participant', 'Téléphone', "Date d'inscription", 'Actions']);
     expect(text('.action-buttons button')).toEqual(['Détail', 'Révoquer', 'Détail', 'Rétablir']);
-    expect(text('.stat-card h3')).toEqual(['45', '43', '2']);
+    expect(text('.stat-card h3')).toEqual(['45', '43', '2', '1008']);
+    expect(text('.stat-card small')).toContain('Inscrits : 45 · Pas encore : 963');
   });
 
   it('demande les pages à l’API et revient à la première à chaque recherche', () => {

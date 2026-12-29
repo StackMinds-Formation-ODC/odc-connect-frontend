@@ -211,3 +211,12 @@ textarea:focus {
         transition-duration: 0.01ms !important;
     }
 }
+
+/* À l'impression, les couleurs des graphiques et des pastilles sont conservées. */
+@media print {
+    body {
+        background: #fff;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+    }
+}

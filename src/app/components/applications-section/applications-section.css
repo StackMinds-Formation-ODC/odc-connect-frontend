@@ -67,3 +67,18 @@
   position: absolute;
   inset: 0;
 }
+
+/* Au-dessus de la zone cliquable de la carte. */
+.cancel {
+  position: relative;
+  z-index: 1;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--danger);
+  border-radius: var(--r-sm);
+  background: var(--danger-bg);
+  color: var(--danger);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
